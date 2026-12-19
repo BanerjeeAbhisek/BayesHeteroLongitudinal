@@ -1,0 +1,1182 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.82in]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx}
+\usepackage{booktabs,longtable,tabularx,array}
+\usepackage{adjustbox}
+\usepackage{caption,subcaption}
+\usepackage{float}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{hyperref}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+
+\definecolor{navy}{HTML}{17365D}
+\definecolor{teal}{HTML}{087E8B}
+\definecolor{lightblue}{HTML}{EAF2F8}
+\definecolor{lightamber}{HTML}{FFF4D6}
+\definecolor{lightred}{HTML}{FDEDEC}
+\definecolor{lightgreen}{HTML}{EAF7EE}
+\hypersetup{colorlinks=true,linkcolor=navy,citecolor=teal,urlcolor=teal}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\renewcommand{\arraystretch}{1.16}
+\pagestyle{plain}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\Rhat}{\widehat{R}}
+\newcommand{\embeddedpdfpage}[2]{%
+  \clearpage\begin{center}
+  \includegraphics[page=#2,width=0.98\linewidth,height=0.90\textheight,keepaspectratio]{#1}
+  \end{center}}
+\newcommand{\embeddedsimtablepage}[1]{%
+  \clearpage\noindent
+  \makebox[\textwidth][c]{%
+  \includegraphics[width=0.98\textwidth,height=0.80\textheight,keepaspectratio]{#1}}\par}
+\newcommand{\statusbox}[2]{%
+  \par\medskip\noindent
+  \colorbox{#1!7}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\textbf{\textcolor{#1!70!black}{#2}}}}
+  \par\medskip}
+
+\title{\textbf{\textcolor{navy}{Heterogeneous Bayesian Models for Longitudinal Data}}\\[0.4em]
+\large Comprehensive reconstruction of theory, models M0--M3, simulations, real-data analysis, and outstanding recovery work}
+\author{Recovery dossier assembled from the abandoned manuscript, recovered code,\\and completed Hellbender outputs}
+\date{25 August 2026}
+
+\begin{document}
+\maketitle
+
+\statusbox{red}{Scientific status: the long-run pipeline completed all 160 simulation fits and all 16 real-data chains at 10,000 iterations per fit, and the earlier recovery reproduced all nine planned manuscript figures. The simulation results are informative but based on only 10 replicates per model--scenario cell and one chain per simulated dataset. Every real-data model still fails conventional convergence checks. Real-data estimates are therefore provisional diagnostic results, not publication-ready inference.}
+
+\begin{abstract}
+This document reconstructs an abandoned project on Bayesian modeling of heterogeneous covariance structures in longitudinal data. It is deliberately more explicit than a conventional article. It separates the original manuscript's intended theory from the models actually implemented; describes the M0--M3 samplers, priors, computational design, and data-generating mechanisms; reports the completed long-run simulation and real-data outputs; embeds every recovered manuscript figure together with newly generated result graphics; and records what remains unknown. The long-run experiment contains 160 simulated datasets---four fitted models crossed with four data-generating scenarios and 10 replicates---with 100 subjects and 10 visits per dataset. Every fit used 10,000 iterations, discarded 2,000 as burn-in, and retained 8,000 draws. The real-data experiment fitted four chains for each model under the same iteration schedule to 537 subjects observed at five visits. Simulation coverage is strongest overall for M1 and M3, but several target--scenario cells remain poorly calibrated. None of the real-data models converged across four chains; apparent coefficient patterns are therefore reported only as provisional. The reconstruction also identifies two materially different implementations labeled M3, an accuracy generator that differs from the manuscript's sensitivity design, and missing substantive documentation for the real-data variables.
+\end{abstract}
+
+\tableofcontents
+\clearpage
+
+\section{How to read this dossier}
+
+The purpose is not to retrofit a polished scientific story onto incomplete work. It is to make the project understandable and auditable. Claims are labeled by their evidence:
+
+\begin{itemize}
+  \item \textbf{Manuscript intention}: equations or prose in the original 31-page PDF.
+  \item \textbf{Executed method}: behavior of the recovered R/C++ code used for the completed run.
+  \item \textbf{Computed result}: values found in the assembled output tables, figures, logs, and run metadata.
+  \item \textbf{Recovery interpretation}: an inference needed to reconcile the first three sources.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Primary evidence used in the reconstruction.}
+\begin{tabularx}{\linewidth}{p{0.23\linewidth}X}
+\toprule
+Evidence & Role in this dossier\\
+\midrule
+Original manuscript PDF & Scientific motivation, intended model family, prior rationale, proposed simulation metrics, and incomplete real-data narrative.\\
+Recovered R/C++ source & Authoritative description of what the completed pipeline actually simulated and fitted.\\
+Hellbender run metadata and logs & Job dimensions, seeds, iteration counts, array structure, and successful completion evidence.\\
+Publication output bundle & Nine figures in PDF/PNG, simulation summaries, sensitivity summaries, predictive checks, and preprocessing counts.\\
+Real-data audit bundle & Per-model coefficients, hyperparameters, fit metrics, run metadata, diagnostic PDFs, and $\Rhat$ values.\\
+Long-run result archive & Verified 160 simulation fits and 16 real-data chains at 10,000 iterations, including retained-draw summaries and diagnostics.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Executive summary}
+
+\subsection{Scientific question}
+
+Longitudinal outcomes from the same subject are correlated. A standard mixed model assumes that every subject shares one random-effect variance and one within-subject serial covariance. The recovered project asks whether subjects can instead have different covariance magnitudes and correlation structures, and whether Bayesian hierarchical priors can estimate that heterogeneity without fitting every subject independently.
+
+\subsection{What was recovered and completed}
+
+\begin{itemize}
+  \item Four named model families, M0--M3, ranging from a finite Dirichlet-process approximation to global-local variance hierarchies.
+  \item Two simulation workflows: a 60-fit parameter-sensitivity study and a model-by-scenario accuracy study. The latter was first recovered at 100 replicates per cell with short 500-iteration chains, then rerun as 10 replicates per cell with 10,000 iterations and 2,000 burn-in.
+  \item A real-data analysis of 537 complete, longitudinally varying subjects at five visits.
+  \item A Hellbender/Slurm pipeline with reproducible seeds, array tasks, per-task outputs, assembly, checksums, and verification.
+  \item All nine planned manuscript figures in PDF and PNG, all assembled manuscript tables, and new long-run coverage, error, runtime, coefficient, convergence, trace, and descriptive-data figures.
+\end{itemize}
+
+\subsection{What is scientifically usable now}
+
+The code and outputs provide a complete \emph{computational artifact}: all 160 long-run simulation fits and 16 real-data chains exist, the assembler verified their task counts, and the earlier recovery generated the nine manuscript figures. The long-run simulations support comparison of the four implemented models under four controlled covariance scenarios. The real-data output is useful for diagnosing model identification and sampler failure, but not yet for final scientific claims.
+
+\subsection{What is not yet publication-ready}
+
+\begin{itemize}
+  \item Every real-data model has at least one monitored parameter with $\Rhat>1.10$; the largest is 9.040 for M0.
+  \item The diagnostic implementation uses a classical unsplit Gelman statistic and checks only the first three coordinates of vector parameters. Effective sample size and Monte Carlo standard error are not reported.
+  \item The accuracy-study generator differs substantially from the simulation described in the original manuscript.
+  \item M3 denotes one model in the active model files and a different random-intercept/random-slope model in the sensitivity C++ code.
+  \item Figure 9 is a posterior predictive check for a representative \emph{simulated} dataset, not the real dataset.
+  \item In-sample fit metrics are not directly comparable across models because M0--M2 include stored latent serial effects in fitted means, whereas active M3 does not.
+  \item Each long-run simulation fit has only one MCMC chain. Coverage can be calculated, but cross-chain convergence cannot be established for any individual simulated dataset.
+  \item Ten replicates per cell imply coarse coverage resolution and substantial Monte Carlo uncertainty. For a scalar target, a reported coverage of 0.90 may represent only 9 successes out of 10.
+\end{itemize}
+
+\clearpage
+\section{Background and statistical theory}
+
+\subsection{Generic longitudinal model}
+
+For subject \(i=1,\ldots,n\) observed at times \(t_{ij}\), \(j=1,\ldots,m_i\), the manuscript begins with
+\begin{equation}
+  \bm y_i = X_i\bm\beta + Z_i\bm b_i + \bm w_i + \bm\varepsilon_i ,
+  \label{eq:generic}
+\end{equation}
+where \(X_i\bm\beta\) is the population mean, \(Z_i\bm b_i\) is the subject-specific random-effect contribution, \(\bm w_i\) is a serially correlated latent process, and \(\bm\varepsilon_i\) is independent measurement noise. A homogeneous version assumes
+\[
+  \bm b_i\sim N(\bm 0,D),\qquad
+  \bm w_i\sim N\{0,\sigma_s^2H_i(\rho)\},\qquad
+  \bm\varepsilon_i\sim N(0,\sigma^2I).
+\]
+The AR(1)-type matrix used in the code has entries
+\[
+  \{H_i(\rho)\}_{jk}=\rho^{\,|t_{ij}-t_{ik}|}.
+\]
+For a random intercept, \(Z_i=\bm 1\) and \(D=\sigma_r^2\). The resulting within-subject covariance is
+\begin{equation}
+  \operatorname{Var}(\bm y_i\mid X_i)
+  =\sigma_r^2J_i+\sigma_s^2H_i(\rho)+\sigma^2I_i .
+  \label{eq:homcov}
+\end{equation}
+The project replaces selected common variances and correlations in \eqref{eq:homcov} by subject-specific quantities while sharing information through Bayesian priors.
+
+\subsection{Global-local variance hierarchy}
+
+The central shrinkage construction writes a subject-specific standard deviation as
+\[
+  s_i=\tau\lambda_i,\qquad
+  \lambda_i^2\mid\alpha\sim\operatorname{Gamma}(\alpha,\alpha),
+  \qquad \tau\sim C^+(0,1),
+\]
+using shape-rate parameterization. Therefore \(E(\lambda_i^2\mid\alpha)=1\) and
+\(\operatorname{Var}(\lambda_i^2\mid\alpha)=1/\alpha\). The global parameter \(\tau\)
+sets the population scale; the local parameter \(\lambda_i\) allows subject \(i\)
+to depart from it; and small \(\alpha\) permits greater cross-subject heterogeneity.
+The recovered samplers augment the half-Cauchy prior with inverse-gamma variables
+for Gibbs updates and give heterogeneity parameters exponential hyperpriors.
+
+\subsection{Why covariance heterogeneity matters}
+
+The mean trajectory and the covariance structure answer different questions.  The
+regression coefficients describe average differences in the outcome, while
+random effects and serial residuals describe how repeated measurements from the
+same person move together.  If a population contains both nearly stable and
+highly variable subjects, forcing a single covariance matrix on everyone can
+understate uncertainty for some individuals and overstate it for others.  It can
+also make fixed-effect intervals too narrow when covariance misspecification is
+severe.  The recovered project therefore lets selected standard deviations and
+correlations vary by subject while shrinking them toward population-level
+distributions.
+
+Three covariance sources must be kept conceptually separate:
+\begin{enumerate}
+  \item a random intercept, which induces an approximately constant positive
+  covariance across visits;
+  \item a serial AR(1)-type process, whose covariance decays with time separation;
+  and
+  \item independent measurement noise, which affects only the diagonal.
+\end{enumerate}
+With only five observations per real-data subject, these sources can trade off
+against one another.  Hierarchical shrinkage is therefore essential, but it does
+not by itself guarantee identifiability or good MCMC mixing.
+
+\subsection{Dirichlet-process and finite-mixture borrowing}
+
+The manuscript's M0 uses a Dirichlet process (DP) prior
+\[
+  G\sim \operatorname{DP}(a,G_0),\qquad
+  (\sigma_{s,i},\rho_i)\mid G\sim G.
+\]
+Because a draw from a DP is discrete, subjects can share covariance parameters;
+the induced clusters borrow information without fixing the number of latent
+groups in advance.  The active code replaces the infinite representation by a
+finite (K=20) mixture.  This is a computational approximation: it preserves
+the clustering idea but makes the fitted model depend on the truncation and on
+the finite-mixture updating scheme.
+
+\subsection{Bayesian summaries, coverage, and convergence}
+
+For a scalar parameter \(\psi\), the recovered pipeline reports a posterior mean
+and a central equal-tail 95\% interval formed from the 0.025 and 0.975 empirical
+quantiles.  In a simulation study, empirical coverage is the proportion of
+datasets for which that interval contains the known truth.  Nominal 95\%
+coverage is a repeated-sampling calibration target; it is not the posterior
+probability of the model being correct.
+
+For multiple chains, \(\Rhat\) compares between-chain to within-chain variation.
+Values materially above one indicate that chains have not explored the same
+stationary distribution.  The recovered diagnostic is a classical unsplit
+version rather than modern rank-normalized split-\(\Rhat\).  A long chain can
+still fail: iteration count is not a substitute for mixing, identifiability, or
+appropriate parameterization.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.91\linewidth]{figures/Figure_05_random_effect_prior.pdf}
+\caption{Recovered Figure 5. Prior distributions for subject-level random-effect variance multipliers at several values of \(\alpha\). Smaller \(\alpha\) puts more mass near zero and in a long right tail.}
+\label{fig:prior-random}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.91\linewidth]{figures/Figure_06_serial_covariance_prior.pdf}
+\caption{Recovered Figure 6. Prior implications for heterogeneous serial covariance. This plot explains why the heterogeneity parameter affects both shrinkage and tail behavior.}
+\label{fig:prior-serial}
+\end{figure}
+
+\clearpage
+\section{Recovered models M0--M3}
+
+All four active models use the same fixed-effect mean but assign heterogeneity to
+different covariance components.  The table and equations below describe the
+implementation used by the accuracy and real-data pipelines.  Whenever the
+manuscript specification differs, the difference is stated explicitly.
+
+\begin{table}[H]
+\centering
+\caption{What varies by subject in the active accuracy/real-data implementation.}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lllll}
+\toprule
+Model & Random intercept & Serial component & White-noise residual & Correlation\\
+\midrule
+M0 & common variance & finite-mixture \(\sigma_{s,i}\) & common \(\sigma\) & finite-mixture \(\rho_i\)\\
+M1 & \(\tau_r\lambda_{r,i}\) & common latent \(\sigma_s\) & common \(\sigma\) & common \(\rho\)\\
+M2 & common \(\sigma_r\) & latent \(\tau_s\lambda_{s,i}\) & common \(\sigma\) & subject-specific \(\rho_i\)\\
+M3 & \(\tau_r\lambda_{r,i}\) & no stored latent process & heterogeneous AR residual & subject-specific \(\rho_i\)\\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\subsection{M0: finite Dirichlet-process approximation for serial covariance}
+
+M0 retains a common random-intercept variance and independent residual variance but
+clusters subjects by serial scale and serial correlation:
+\[
+  c_i\sim\operatorname{Categorical}(\bm\pi),\qquad
+  \bm w_i\mid c_i=k\sim
+  N\{0,\sigma_{s,k}^2H_i(\rho_k)\}.
+\]
+The recovered code uses \(K=20\) mixture components and concentration parameter
+\(a=1\). Component scales and correlations have bounded base distributions.
+The recovery corrected the class-specific covariance calculation, stabilized class
+probabilities on the log scale, and updated scale/correlation proposals jointly.
+This is a finite truncation of the manuscript's Dirichlet-process mixture, not an
+exact infinite-dimensional sampler.
+
+\subsection{M1: heterogeneous random-intercept variance}
+
+\[
+  b_i\mid\lambda_{r,i},\tau_r
+  \sim N\{0,(\tau_r\lambda_{r,i})^2\},\qquad
+  \lambda_{r,i}^2\mid\alpha_r\sim\operatorname{Gamma}(\alpha_r,\alpha_r).
+\]
+The serial process remains homogeneous:
+\[
+  \bm w_i\sim N\{0,\sigma_s^2H_i(\rho)\},\qquad
+  \bm\varepsilon_i\sim N(0,\sigma^2I).
+\]
+The sampler records \(\tau_r,\alpha_r\), the local scales, \(\sigma_s,\rho,\sigma\),
+and regression coefficients.
+
+\subsection{M2: heterogeneous serial-process variance and correlation}
+
+\[
+  b_i\sim N(0,\sigma_r^2),\qquad
+  \bm w_i\mid\lambda_{s,i},\tau_s,\rho_i
+  \sim N\{0,(\tau_s\lambda_{s,i})^2H_i(\rho_i)\},
+\]
+\[
+  \lambda_{s,i}^2\mid\alpha_s\sim\operatorname{Gamma}(\alpha_s,\alpha_s),
+  \qquad \bm\varepsilon_i\sim N(0,\sigma^2I).
+\]
+Correlations are updated by bounded proposals; the configuration used bounds that
+keep them within the positive AR range. M2 therefore localizes both the serial
+magnitude and persistence while keeping the random-intercept scale common.
+
+\subsection{M3 in the active accuracy and real-data files}
+
+The active R model combines heterogeneous random intercepts with a direct
+subject-specific AR residual covariance:
+\[
+  b_i\sim N\{0,(\tau_r\lambda_{r,i})^2\},\qquad
+  \bm e_i\sim N\{0,(\tau_e\lambda_{e,i})^2H_i(\rho_i)\}.
+\]
+Unlike M1 and M2, this implementation does not store a separate latent
+\(\bm w_i\) and does not add a distinct white-noise variance \(\sigma^2I\).
+That distinction matters when comparing fitted values and variance components.
+
+\subsection{A second, materially different M3 used for sensitivity figures}
+
+The C++ routine used for Figures 3, 4, 7, 8, and 9 fits a random-intercept/random-time-slope model:
+\[
+ y_{ij}=x_{ij}^{\mathsf T}\beta+b_{0i}+t_{ij}b_{1i}+e_{ij}+\epsilon_{ij},
+\]
+\[
+\begin{pmatrix}b_{0i}\\b_{1i}\end{pmatrix}
+\sim N\!\left[
+\begin{pmatrix}0\\0\end{pmatrix},
+\begin{pmatrix}
+\sigma_0^2 & \rho_r\sigma_0\tau_r\lambda_{r,i}\\
+\rho_r\sigma_0\tau_r\lambda_{r,i} & \tau_r^2\lambda_{r,i}^2
+\end{pmatrix}\right],
+\]
+\[
+ \bm e_i\sim N\{0,\tau_e^2\lambda_{e,i}^2H_i(\rho_e)\},\qquad
+ \epsilon_{ij}\sim N(0,\sigma^2).
+\]
+Here \(\rho_r\) and \(\rho_e\) are common, while the time-slope variance and serial
+variance receive subject-specific multipliers. In the executed C++ routine,
+\(\sigma^2\) is reset to 1 at every iteration. It is consequently fixed, even
+though the plotting output labels it like a sampled parameter.
+
+\statusbox{orange}{Interpretive rule: results from the sensitivity workflow describe the C++ random-intercept/random-slope model above. Accuracy and real-data results describe the active R implementations in the preceding subsections. They must not be presented as if they came from one identical M3 sampler.}
+
+\clearpage
+\section{Posterior computation and reproducibility}
+
+\subsection{Sampling strategy}
+
+The active programs combine Gibbs updates where conditional distributions are
+available with bounded Metropolis-Hastings or rejection updates for correlations
+and other constrained parameters. Matrix factorizations use numerically stable
+positive-definite operations. The hotfix installed before the final reruns replaced
+unbounded rejection loops by bounded truncated-normal sampling. This correction
+changed runtime from pathological multi-hour tasks to the expected scale without
+changing the target constraints.
+
+For each saved chain, posterior means and equal-tail 95\% intervals are computed
+after discarding the configured burn-in. The code calls these intervals coverage
+or credible intervals. Despite manuscript language referring to highest-density
+intervals, the executed calculation uses the 2.5th and 97.5th empirical quantiles.
+
+\subsection{Hellbender workload actually completed}
+
+\begin{table}[H]
+\centering
+\caption{Completed computational stages. ``Retained'' is per chain or per simulated fit.}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lrrrrrr}
+\toprule
+Stage & Subjects & Visits & Fits/chains & Iterations & Burn-in & Retained\\
+\midrule
+Initial accuracy recovery & 100 & 10 & \(4\times4\times100=1600\) & 500 & 100 & 400\\
+Heterogeneity sensitivity & 100 & 10 & \(6\times10=60\) & 10,000 & 5,000 & 5,000\\
+Long-run accuracy & 100 & 10 & \(4\times4\times10=160\) & 10,000 & 2,000 & 8,000\\
+Long-run real data & 537 & 5 & \(4\times4=16\) & 10,000 & 2,000 & 8,000\\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+The initial 1,600-task run established that the recovered pipeline worked, but its
+500-iteration fits were too short for a serious posterior-recovery claim.  The
+separate long-run folder therefore held the scientific rerun: one array of 160
+model--scenario--replicate tasks and one array of 16 real-data chain tasks.  The
+long-run assembler verified 10 completed replicates in each of the 16 simulation
+cells and four completed real-data chains for each model.  Completion is a file
+and task-count statement; convergence is evaluated separately.
+
+\begin{table}[H]
+\centering
+\caption{Observed wall-clock time for the 160 long-run simulation fits.}
+\input{tables/longrun_runtime.tex}
+\end{table}
+
+M0 was substantially slower than the hierarchical models, averaging 1.30 hours
+per 10,000-iteration simulated fit, compared with 0.16--0.24 hours for M1--M3.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\linewidth]{figures/Figure_17_longrun_runtime.pdf}
+\caption{Wall-clock distribution for the 160 long-run simulation fits. Diamonds are means and center lines are medians. Runtime is hardware- and load-dependent, but the relative M0 cost is clear.}
+\label{fig:long-runtime}
+\end{figure}
+
+\subsection{Seeds and deterministic task mapping}
+
+Seeds are constructed from study, model, scenario, replicate, or chain identifiers
+rather than drawn interactively. Real-data seeds are listed in
+Table~\ref{tab:real-metadata}. This makes a single failed array cell reproducible
+without rerunning the entire study.  A bounded truncated-normal sampler hotfix was
+applied before the long-run experiment, and the long-run results were generated in
+a separate project tree so the original recovery remained untouched.
+
+\section{Simulation study A: heterogeneity sensitivity}
+
+\subsection{Executed data-generating mechanism}
+
+Each replicate contains \(n=100\) subjects and 10 visits. The mean model uses
+\[
+ \beta=(20,2,1)^{\mathsf T},
+\]
+a continuous covariate distributed \(N(20,1)\), and a binary covariate with
+probability 0.5. Subject-specific random intercepts and time slopes have intercept
+variance \(\sigma_0^2=1\), common correlation \(\rho_r=-0.25\), and slope variance
+\[
+ 6.25\,\lambda_{r,i}^2,\qquad
+ \lambda_{r,i}^2\sim\operatorname{Gamma}(\alpha,\alpha).
+\]
+The serial component has common correlation \(\rho_e=0.25\) and variance
+\[
+ 6.25\,\lambda_{e,i}^2,\qquad
+ \lambda_{e,i}^2\sim\operatorname{Gamma}(\alpha,\alpha).
+\]
+Independent noise has variance 1. The experiment uses
+\(\alpha\in\{0.5,0.75,1,1.5,2,5\}\), 10 replicates at each value, and compares
+the heterogeneous C++ model with a homogeneous \code{nlme::lme} fit.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.94\linewidth]{figures/Figure_02_simulated_data.pdf}
+\caption{Recovered Figure 2. A simulated longitudinal dataset illustrating cross-subject differences in trajectories and within-subject dependence.}
+\label{fig:sim-data}
+\end{figure}
+
+\subsection{Representative posterior behavior}
+
+Figures~\ref{fig:traces} and \ref{fig:marginals} use the representative
+\(\alpha=1\) sensitivity fit. They are diagnostic illustrations, not real-data
+chains. The apparent trace/marginal for \(\sigma^2\) is degenerate because the
+C++ routine fixes \(\sigma^2=1\).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\linewidth]{figures/Figure_03_mcmc_traces.pdf}
+\caption{Recovered Figure 3. MCMC traces for a representative simulated sensitivity fit. Mixing must be interpreted parameter by parameter; this plot does not validate the later real-data chains.}
+\label{fig:traces}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\linewidth]{figures/Figure_04_mcmc_marginals.pdf}
+\caption{Recovered Figure 4. Posterior marginals for the same representative simulated fit. Vertical reference values correspond to the simulation truth where available.}
+\label{fig:marginals}
+\end{figure}
+
+\subsection{Sensitivity results}
+
+The table below aggregates absolute estimation error over all six \(\alpha\) values
+and 10 replicates per value. It is descriptive: the homogeneous comparison was
+fitted by \code{nlme::lme}, whereas the heterogeneous method used the recovered
+Bayesian C++ sampler.
+
+\begin{table}[H]
+\centering
+\caption{Mean absolute error across the executed sensitivity study. Smaller is better.}
+\input{tables/sensitivity_mae.tex}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\linewidth]{figures/Figure_07_heterogeneity_sensitivity.pdf}
+\caption{Recovered Figure 7. Sensitivity of covariance and heterogeneity estimates to \(\alpha\). Each point summarizes completed simulated fits, not the real data.}
+\label{fig:heterogeneity-sensitivity}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\linewidth]{figures/Figure_08_beta_sensitivity.pdf}
+\caption{Recovered Figure 8. Sensitivity of fixed-effect estimates to the heterogeneity parameter in the simulated study.}
+\label{fig:beta-sensitivity}
+\end{figure}
+
+\clearpage
+\section{Simulation study B: model-by-scenario accuracy}
+
+\subsection{Executed generator}
+
+The full accuracy study uses \(n=100\), 10 visits, a random intercept, a latent
+serial process, and independent noise:
+\[
+ y_{ij}=20+2x_{1i}+x_{2i}+b_i+w_{ij}+\epsilon_{ij}.
+\]
+In this generator \(x_{1i}\sim N(10,2)\), where 2 is the variance, and
+\(x_{2i}\sim\operatorname{Bernoulli}(0.5)\). This differs from the sensitivity
+generator's continuous covariate. For every scenario, the subject residual
+standard deviation is sampled from
+\(\{0.5,1.0,\ldots,5.0\}\).
+
+\begin{table}[H]
+\centering
+\caption{Executed accuracy-study scenarios. A grid means a subject-specific value sampled from the stated set.}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{llll}
+\toprule
+Scenario & Random-intercept SD & Serial SD & Serial correlation\\
+\midrule
+D0 & 2.5 & 2.5 & 0\\
+D1 & grid \(\{1,1.5,\ldots,5\}\) & 2.5 & 0.25\\
+D2 & 2.5 & grid \(\{1,1.5,\ldots,5\}\) & grid \(\{0,0.25,0.5,0.75,0.95\}\)\\
+D3 & grid \(\{1,1.5,\ldots,5\}\) & grid \(\{1,1.5,\ldots,5\}\) & same correlation grid\\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+The definitive long-run experiment has 10 completed replicates in every
+scenario--model combination.  Four scenarios crossed with four fitted models and
+10 independently generated datasets per cell produce
+\[
+  4\times4\times10=160\ \text{simulation fits}.
+\]
+Each dataset has 100 subjects and 10 visits.  Each fit uses 10,000 MCMC
+iterations, discards the first 2,000, and retains all 8,000 post-burn draws for
+posterior summaries and coverage.  The earlier recovery also contains 100
+replicates per cell, but with only 500 iterations and 100 burn-in; it is retained
+as a provenance and sensitivity comparison rather than the principal result.
+
+\subsection{Evaluation targets and metrics}
+
+For fixed effects, the target is \(\beta\). For the subject-level fitted signal,
+\[
+ \theta_i=X_i\beta+Z_i b_i+\bm w_i
+\]
+when a stored latent serial process exists. For covariance evaluation, \(\nu\)
+is the lower triangle of the average fitted within-subject covariance matrix.
+For a generic scalar/vector target \(\psi\), the code summarizes:
+\[
+\operatorname{ASD}=\operatorname{mean}\{(\hat\psi-\psi)^2\},\qquad
+\operatorname{AAD}=\operatorname{mean}|\hat\psi-\psi|,
+\]
+\[
+\operatorname{ASRB}=\operatorname{mean}\{[(\hat\psi-\psi)/s(\psi)]^2\},
+\qquad
+\operatorname{ARD}=\operatorname{mean}\{|\hat\psi-\psi|/s(\psi)\},
+\]
+where \(s(\psi)\) is the code's stabilized target denominator.  Despite their
+names, ASD and ASRB are \emph{mean squared} quantities in the active code; no
+square root is taken.  Coverage is the fraction of equal-tail 95\% posterior
+intervals containing the simulated truth.
+
+\subsection{Accuracy results}
+
+\begin{table}[H]
+\centering
+\caption{Long-run empirical 95\% coverage by model, scenario, and target. Each cell averages 10 replicate datasets and all target coordinates.}
+\begin{adjustbox}{max width=\linewidth}
+\input{tables/longrun_coverage.tex}
+\end{adjustbox}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Long-run coverage averaged over D0--D3. ``Minimum'' is the lowest of the 12 model-specific scenario--target cells.}
+\input{tables/longrun_model_coverage_summary.tex}
+\end{table}
+
+M1 has the strongest average coverage (0.890) and especially strong recovery of
+the latent subject signal \(\theta\) (0.905). M3 is close overall (0.866) and has
+the strongest average covariance coverage \(\nu\) (0.937), but weaker signal
+coverage (0.701). M2 recovers covariance better than subject signal, while M0 is
+the least calibrated overall, particularly for \(\nu\).  These rankings are
+descriptive because 10 replicates per cell are too few for precise differences.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/Figure_10_longrun_coverage_heatmaps.pdf}
+\caption{Long-run empirical coverage for fixed effects \(\beta\), subject-level fitted signal \(\theta\), and average covariance target \(\nu\). Values below 0.95 indicate undercoverage; values based on 10 replicate datasets have substantial Monte Carlo uncertainty.}
+\label{fig:long-coverage}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Long-run mean absolute deviation (AAD). Smaller values are better, but scales differ across \(\beta\), \(\theta\), and \(\nu\).}
+\begin{adjustbox}{max width=\linewidth}
+\input{tables/longrun_aad.tex}
+\end{adjustbox}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/Figure_12_longrun_aad_heatmaps.pdf}
+\caption{Long-run AAD by scenario, fitted model, and target. Color uses a logarithmic transform within each target panel so that large differences remain visible. Printed values are on the original scale.}
+\label{fig:long-aad}
+\end{figure}
+
+The error table warns against choosing a model from coverage alone.  For example,
+M0 has very large covariance error even in D0, whereas M3 generally has much
+smaller covariance error.  Conversely, no single model minimizes every target in
+every scenario.  The full ASD table is supplied in Appendix~\ref{app:long-sim}.
+
+\subsection{What changed when the chains were lengthened}
+
+\begin{table}[H]
+\centering
+\caption{Coverage averaged over all 16 model--scenario cells: initial short run versus long-run rerun. Replicate counts differ (100 versus 10 per cell), so differences combine chain-length and Monte Carlo effects.}
+\input{tables/initial_vs_longrun_coverage.tex}
+\end{table}
+
+Longer chains raise average fixed-effect and covariance coverage, but the
+subject-signal average declines slightly.  Cell-level changes are heterogeneous
+(Figure~\ref{fig:coverage-change}), and the two experiments do not isolate an
+iteration effect because their replicate counts differ.  The long run improves
+posterior resolution within a fit; reducing from 100 to 10 datasets makes the
+empirical coverage estimate less precise.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/Figure_11_longrun_coverage_change.pdf}
+\caption{Cell-wise change in empirical coverage from the initial 500-iteration/100-replicate recovery to the 10,000-iteration/10-replicate rerun. Positive values favor the long run, but the comparison is not a controlled chain-length experiment.}
+\label{fig:coverage-change}
+\end{figure}
+
+\subsection{Simulation convergence limitation}
+
+Each simulated dataset was fitted with one chain.  The output proves completion
+and permits recovery metrics against known truth, but it does not provide
+cross-chain \(\Rhat\).  This matters most for cells with poor coverage or large
+error: those patterns may reflect model misspecification, finite-sample
+identifiability, MCMC failure, or a combination.  A publication-grade validation
+should run at least four chains for a smaller diagnostic subset of datasets and
+report effective sample size and Monte Carlo standard error.
+
+\clearpage
+\section{Posterior predictive check}
+
+The pipeline generated 1,000 posterior predictive draws for one representative
+simulated sensitivity dataset. Seven discrepancy statistics compare the observed
+value with replicated values. A posterior predictive \(p\)-value near 0.5 is
+usually unsurprising; values near 0 or 1 indicate that the fitted model rarely
+reproduces that feature.
+
+\begin{table}[H]
+\centering
+\caption{Posterior predictive discrepancy checks for the representative simulated dataset.}
+\input{tables/predictive_checks.tex}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\linewidth]{figures/Figure_09_posterior_predictive_checks.pdf}
+\caption{Recovered Figure 9. Posterior predictive checks for a simulated sensitivity dataset. This is not a check of the real-data fit.}
+\label{fig:ppc}
+\end{figure}
+
+The seven \(p\)-values range from 0.226 to 0.896. None is extremely close to zero
+or one, although the medians of subject-level standard deviations and covariances
+are reproduced less centrally. This evidence supports only the representative
+simulation fit; a new posterior predictive check is required for the real data.
+
+\section{Manuscript intention versus executed simulation}
+
+The original manuscript's simulation prose describes a continuous covariate
+distributed \(N(20,1)\), fixed effects \((20,2,1)\), correlated random intercept
+and time slope with \(\rho_r=-0.25\), serial correlation \(\rho_e=0.25\), residual
+variance 1, and global-local heterogeneity generated from
+\(\operatorname{Gamma}(\alpha,\alpha)\) multipliers. That description closely
+matches the \emph{sensitivity} generator, but not the full accuracy generator.
+
+\begin{table}[H]
+\centering
+\caption{Material differences that must be resolved before writing a single unified Methods section.}
+\begin{tabularx}{\linewidth}{p{0.21\linewidth}XX}
+\toprule
+Feature & Manuscript/sensitivity design & Executed accuracy design\\
+\midrule
+Continuous covariate & \(N(20,1)\) & \(N(10,2)\) using variance 2\\
+Random effects & Intercept and time slope & Random intercept only\\
+Heterogeneity & Gamma global-local multipliers indexed by \(\alpha\) & Discrete grids of subject-level SDs/correlations\\
+Serial correlation & Common \(\rho_e=0.25\) & Scenario-dependent, including a five-point subject grid\\
+Noise & Variance fixed at 1 & Subject SD sampled from 0.5 to 5 in every scenario\\
+Main objective & Sensitivity to \(\alpha\) and homogeneous comparison & Crossed model-by-scenario recovery and coverage\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+These are not cosmetic deviations. They change the scientific estimand and the
+difficulty of the inference problem. The most defensible interpretation is that
+the recovered project contains two related simulation experiments, not one.
+
+\clearpage
+\section{Real-data analysis}
+
+\subsection{Recovered study description and unresolved provenance}
+
+The original manuscript describes repeated Child Behavior Checklist attention-
+problem ratings in children with histories involving prenatal cocaine/polydrug
+exposure and caregiving background.  The local data file contains a balanced
+five-visit sequence at ages 5, 7, 9, 11, and 13.  Its outcome variable is
+\texttt{ATTT}, apparently an attention-problem T-score; observed analysis values
+range from 50 to 95.  The fitted baseline covariates are \texttt{BSTOTR} and
+\texttt{H3EDGRD}.
+
+These statements are a reconstruction, not a complete data dictionary.  The
+available folders do not define the expansion, units, coding, or timing of
+\texttt{BSTOTR} or \texttt{H3EDGRD}.  The manuscript refers to a Cleveland
+cohort, while the data contain multiple clinic codes.  Cohort ownership,
+inclusion criteria, exposure definition, instrument version, and covariate
+meaning must be confirmed from source documentation before substantive or causal
+interpretation.
+
+\subsection{Executed preprocessing and descriptive structure}
+
+The raw file has 577 subjects and 2,885 observations.  The executed preprocessing
+excludes 16 subjects with missing required fields and 24 subjects whose outcome
+profile is constant across visits, leaving 537 subjects and 2,685 observations.
+All retained subjects have five visits.  Excluding constant profiles changes the
+target population and should be justified scientifically, not treated as a purely
+technical cleaning step.
+
+\begin{table}[H]
+\centering
+\caption{Executed real-data preprocessing audit.}
+\label{tab:preprocessing}
+\input{tables/preprocessing.tex}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Descriptive statistics for the cleaned analysis dataset. Covariate summaries are at subject level because the recovered values are constant across visits.}
+\input{tables/real_data_descriptives.tex}
+\end{table}
+
+The mean model fitted by every active real-data sampler is
+\[
+ \operatorname{ATTT}_{ij}
+ =\beta_0+\beta_1\operatorname{BSTOTR}_{i}
+ +\beta_2\operatorname{H3EDGRD}_{i}
+ +\text{subject dependence}.
+\]
+The mean outcome is 57.3, while the median is 54, and the distribution has a
+pronounced upper tail. The median within-subject standard deviation is 4.4.
+Because five-point discrete trajectories generate unstable raw subject-level
+correlations, the lag-1 histogram should be read only as a descriptive warning,
+not as an estimate of the model's latent AR correlation.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/Figure_16_real_data_descriptives.pdf}
+\caption{New descriptive figure generated from the recovered cleaned analysis data: a deterministic sample of trajectories, marginal outcome distribution, distribution of within-subject standard deviations, and raw five-visit lag-1 correlations.}
+\label{fig:real-descriptives}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\linewidth]{figures/Figure_01_motivating_data.pdf}
+\caption{Recovered Figure 1. Descriptive diagnostics for the controlled real dataset used by the pipeline. These plots motivate heterogeneous within-subject variability but do not establish a causal or clinical interpretation.}
+\label{fig:real-data}
+\end{figure}
+
+\subsection{Real-data computation}
+
+Each of M0--M3 was run in four independently seeded chains for 10,000 iterations
+with 2,000 burn-in iterations, leaving 8,000 retained draws per chain and 32,000
+nominal retained draws per model. Table~\ref{tab:real-metadata} records the seeds
+and sample dimensions. Chain output exists for all 16 tasks; the summaries below
+pool post-burn draws, but pooling does not cure between-chain disagreement.
+
+\begin{table}[H]
+\centering
+\caption{Real-data chain metadata.}
+\label{tab:real-metadata}
+\begin{adjustbox}{max width=\linewidth}
+\input{tables/longrun_real_metadata.tex}
+\end{adjustbox}
+\end{table}
+
+\subsection{Fixed-effect summaries}
+
+\begin{table}[H]
+\centering
+\caption{Real-data posterior coefficient summaries from the completed chains. Intervals are empirical equal-tail 95\% credible intervals. Because of nonconvergence, treat every value as provisional.}
+\label{tab:real-coefficients}
+\begin{adjustbox}{max width=\linewidth}
+\input{tables/longrun_real_coefficients.tex}
+\end{adjustbox}
+\end{table}
+
+Across all four models, the pooled \texttt{BSTOTR} coefficient is positive and
+the provisional interval excludes zero.  The \texttt{H3EDGRD} coefficient is
+negative and its provisional interval also just excludes zero in each model,
+although the M2 lower-confidence margin is extremely small.  Point estimates are
+reasonably similar across models, but this agreement is not sufficient evidence
+of convergence: covariance parameters and some fixed effects show marked
+cross-chain disagreement.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/Figure_13_real_coefficients.pdf}
+\caption{Pooled long-run fixed-effect summaries. All intervals are provisional because the associated model chains fail convergence diagnostics. Covariate labels are retained exactly as found because their substantive definitions remain unrecovered.}
+\label{fig:real-coefficients}
+\end{figure}
+
+\subsection{Convergence audit}
+
+The recovered diagnostic code calculates the classical between/within-chain
+Gelman statistic on unsplit chains:
+\[
+ \Rhat=\sqrt{\widehat V/W}.
+\]
+It is not the modern rank-normalized split-\(\Rhat\). Furthermore, only the first
+three entries of vector-valued non-\(\beta\) parameters are monitored. Thus the
+table below is a lower bound on the diagnostic work required.
+
+\begin{table}[H]
+\centering
+\caption{Recovered real-data convergence summary. Conventional thresholds are shown only as warning counts.}
+\label{tab:real-convergence}
+\input{tables/longrun_real_convergence.tex}
+\end{table}
+
+\statusbox{red}{All four real-data models fail the conventional \(\Rhat\leq1.01\) criterion, and all have at least one monitored parameter above 1.10. M0 is especially problematic: its maximum \(\Rhat\) is 9.040. More iterations alone did not solve the problem. The real-data posterior tables must remain provisional.}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/Figure_14_real_rhat.pdf}
+\caption{Classical unsplit \(\Rhat\) for every monitored real-data parameter. Dashed and dotted vertical lines mark 1.01 and 1.10. M0's extreme scale disagreement compresses its otherwise near-one values.}
+\label{fig:real-rhat}
+\end{figure}
+
+The failure is structurally different across models. M0's mixture-specific serial
+scales and correlations occupy different modes across chains. M1 fails mainly in
+the common residual scale, serial scale, and correlation. M2 has less extreme but
+widespread disagreement, including the fixed effects. M3 has acceptable monitored
+correlations but fails for \(\alpha_r\) and particularly the global residual scale
+\(\tau_e\). Selected traces in Figure~\ref{fig:real-traces} show nonstationary
+movement and distinct chain-specific regions.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/Figure_15_real_trace_montage.pdf}
+\caption{Selected long-run real-data trace and marginal pages for the worst or representative parameters. Four chains for the same parameter often explore incompatible regions; this is direct visual evidence that pooled summaries are unreliable.}
+\label{fig:real-traces}
+\end{figure}
+
+\subsection{In-sample fit summaries}
+
+\begin{table}[H]
+\centering
+\caption{Recovered in-sample real-data fit metrics. These numbers should not be used for formal model ranking.}
+\label{tab:real-fit}
+\begin{adjustbox}{max width=\linewidth}
+\input{tables/longrun_real_fit_metrics.tex}
+\end{adjustbox}
+\end{table}
+
+The very small M2 error values are not evidence that M2 is unambiguously superior.
+M0--M2 calculate fitted means using stored latent serial effects, whereas active
+M3 has no analogous stored \(\bm w_i\). The metrics are in-sample rather than
+leave-one-subject-out or out-of-sample predictive scores. A fair comparison should
+use a common predictive target and, preferably, subject-level cross-validation or
+PSIS-LOO after convergence.
+
+\subsection{Real-data story that is supportable now}
+
+The descriptive data show substantial between-subject differences in level and
+within-subject variability, so a heterogeneous covariance model is scientifically
+plausible.  The fitted models return a broadly positive association for
+\texttt{BSTOTR} and a negative association for \texttt{H3EDGRD}.  However, the
+covariance decomposition is not identified reliably by the recovered samplers:
+the chains disagree most strongly on exactly the scale and correlation parameters
+that distinguish M0--M3.  The defensible conclusion is therefore not that one
+model wins, but that the data motivate heterogeneity while the current posterior
+computation does not yet support stable real-data inference.
+
+\subsection{Original real-data outputs that remain unrecovered}
+
+The original manuscript reserved space for a richer comparison resembling the
+real-data presentation in the cited longitudinal BNP work.  The current archives
+do \emph{not} contain enough posterior prediction output to reconstruct all of it.
+The remaining targets are:
+\begin{enumerate}
+  \item a confirmed, publication-labelled histogram of the real outcome;
+  \item time-specific prediction-error comparisons between the reference method,
+  M0, and the proposed heterogeneous models;
+  \item observed and posterior-predicted trajectories with uncertainty bands for
+  three prespecified or reproducibly selected individuals;
+  \item real-data posterior predictive checks using a common definition across
+  M0--M3; and
+  \item a fair out-of-sample model comparison after convergence.
+\end{enumerate}
+These outputs require retained posterior predictive draws or a controlled rerun;
+they cannot be inferred honestly from the available pooled coefficient and
+hyperparameter CSV files.
+
+\clearpage
+\section{Figure and table map}
+
+The identifiers in the two maps below refer to the artifact filenames and the
+original manuscript numbering (R1--R9) or the new long-run asset numbering
+(L10--L17). The automatic figure numbers printed elsewhere in this dossier follow
+the report's reading order.
+
+\begin{longtable}{p{0.12\linewidth}p{0.30\linewidth}p{0.49\linewidth}}
+\caption{Interpretive map for the nine recovered figures.}\label{tab:figure-map}\\
+\toprule
+Artifact & Source stage & Correct interpretation\\
+\midrule
+\endfirsthead
+\toprule
+Artifact & Source stage & Correct interpretation\\
+\midrule
+\endhead
+R1 & Real-data preprocessing & Descriptive evidence for heterogeneous longitudinal behavior in the controlled ATTT dataset.\\
+R2 & Sensitivity simulation & Illustration of one generated longitudinal dataset.\\
+R3 & Sensitivity simulation & MCMC traces for the C++ random-intercept/random-slope model; not real data.\\
+R4 & Sensitivity simulation & Posterior marginals for the same representative simulated fit.\\
+R5 & Prior exploration & Implications of \(\alpha\) for random-effect variance multipliers.\\
+R6 & Prior exploration & Implications of global-local priors for serial covariance heterogeneity.\\
+R7 & Sensitivity simulation & Covariance-parameter recovery across \(\alpha\).\\
+R8 & Sensitivity simulation & Fixed-effect recovery across \(\alpha\).\\
+R9 & Sensitivity simulation & Posterior predictive checks for a representative simulated dataset, not the real data.\\
+\bottomrule
+\end{longtable}
+
+\begin{longtable}{p{0.12\linewidth}p{0.30\linewidth}p{0.49\linewidth}}
+\caption{Interpretive map for figures generated specifically for this long-run dossier.}\\
+\toprule
+Artifact & Source stage & Correct interpretation\\
+\midrule
+\endfirsthead
+\toprule
+Artifact & Source stage & Correct interpretation\\
+\midrule
+\endhead
+L10 & Long-run simulations & Empirical 95\% coverage over the 160 10,000-iteration fits.\\
+L11 & Recovery comparison & Change from the initial short-chain experiment; not a controlled chain-length comparison because replicate counts differ.\\
+L12 & Long-run simulations & AAD by target, model, and scenario; printed values are on the original target scale.\\
+L13 & Long-run real data & Pooled fixed-effect summaries, all provisional.\\
+L14 & Long-run real data & Monitored classical unsplit \(\Rhat\); every model fails.\\
+L15 & Long-run real data & Selected traces showing cross-chain disagreement.\\
+L16 & Real-data preprocessing & Descriptive structure of the cleaned 537-subject dataset.\\
+L17 & Hellbender runtime & Per-fit wall-clock time for the 160 long-run simulation tasks.\\
+\bottomrule
+\end{longtable}
+
+\begin{table}[H]
+\centering
+\caption{Principal output tables and their use.}
+\begin{tabularx}{\linewidth}{p{0.31\linewidth}X}
+\toprule
+Output & Meaning\\
+\midrule
+Initial simulation accuracy replicates & One row per short-chain model--scenario--replicate fit; 1,600 rows.\\
+Long-run simulation accuracy replicates & One row per 10,000-iteration fit; 160 rows with 10 replicates in every model--scenario cell.\\
+Long-run simulation accuracy summary & Aggregated ASD, ASRB, AAD, ARD, and coverage for \(\beta,\theta,\nu\).\\
+Sensitivity estimates & Homogeneous and heterogeneous estimates over six \(\alpha\) values and 10 replicates.\\
+Posterior predictive differences/\(p\)-values & Seven discrepancies for the representative simulated sensitivity fit.\\
+Real coefficients and hyperparameters & Provisional pooled posterior summaries from four chains per model.\\
+Real \(\Rhat\) files & Classical unsplit convergence statistic for fixed effects and a recovered subset of covariance parameters.\\
+Real fit metrics & In-sample discrepancies with model-dependent fitted-mean definitions.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Known defects, limitations, and required next steps}
+
+\subsection{Statistical defects that block publication}
+
+\begin{enumerate}
+  \item \textbf{Resolve the model specification.} Choose whether the final M3 is
+  the active random-intercept model with a direct AR residual or the C++ model
+  with a random intercept and random slope. Give it one name and use it consistently.
+  \item \textbf{Rerun real-data chains to convergence.} First diagnose the sticky
+  scales/correlations, then consider reparameterization, better initialization,
+  adaptive proposals, label-identification strategies for M0, or a modern sampler.
+  The present 10,000-iteration run demonstrates that more iterations alone do not
+  fix these failures.
+  \item \textbf{Use modern diagnostics.} Report rank-normalized split-\(\Rhat\),
+  bulk and tail effective sample sizes, Monte Carlo standard errors, divergences or
+  acceptance diagnostics, and energy diagnostics where applicable.
+  \item \textbf{Check every subject-level parameter.} Current diagnostics inspect
+  only the first three entries of several vectors. Summaries should include maxima,
+  quantiles, and flagged subjects across all local scales/correlations.
+  \item \textbf{Create real-data posterior predictive checks.} Rebuild Figure 9
+  using the real-data posterior, including subject trajectories, variance
+  distribution, autocorrelation, and clinically meaningful discrepancies.
+  \item \textbf{Make model comparison commensurate.} Define the same predictive
+  target for every model and use held-out subjects or PSIS-LOO rather than the
+  current in-sample fitted values.
+  \item \textbf{Add multi-chain simulation diagnostics.} The 160 long-run
+  simulation fits use one chain each. Run four chains for a designed diagnostic
+  subset before attributing poor coverage entirely to the statistical model.
+  \item \textbf{Increase simulation replication for final claims.} Ten datasets
+  per cell are adequate for a computational check but too few for precise 95\%
+  coverage estimates. Retain the long chains and increase replicate count once
+  the sampler is stabilized.
+\end{enumerate}
+
+\subsection{Documentation and scientific-context gaps}
+
+\begin{enumerate}
+  \item Recover and verify the cohort name, clinic coding, inclusion criteria,
+  measurement units, visit schedule, and definitions of ATTT, BSTOTR, and H3EDGRD.
+  \item Decide whether static-outcome subjects should be excluded. This is a
+  modeling decision, not merely a software step, and should receive a sensitivity
+  analysis.
+  \item Confirm whether covariates are baseline or time varying and whether they
+  were centered or scaled.
+  \item Reconcile the paper's stated simulation with the executed accuracy
+  generator. If both studies are retained, present them as two distinct studies.
+  \item Replace manuscript placeholders and incorrect figure/table references with
+  the final mapping in this dossier.
+\end{enumerate}
+
+\subsection{Recommended publication sequence}
+
+\begin{enumerate}
+  \item Freeze and version the recovered code plus controlled-data checksum.
+  \item Write a one-page statistical specification approved by the professor.
+  \item Validate each sampler on simulated data from its own likelihood.
+  \item Rerun the full real-data analysis with convergence gates.
+  \item Generate real-data predictive checks and common model-comparison scores.
+  \item Only then update the abstract, Results, Discussion, and substantive claims.
+\end{enumerate}
+
+\section{Reproduction guide}
+
+The long-run project root on Hellbender was:
+\begin{quote}\footnotesize
+\path{~/data/ssm_longrun_10000_2000/SSM_LongRun_Hellbender}
+\end{quote}
+The essential sequence was:
+
+\begin{verbatim}
+module purge
+module load r/4.4.0
+
+bash hpc/hellbender/submit_setup.sh
+bash hpc/hellbender/submit_smoke.sh
+bash hpc/hellbender/submit_benchmark.sh
+
+# After benchmark review and enabling the submission guard:
+bash hpc/hellbender/submit_longrun.sh
+
+# The first assembler exposed a missing sourced configuration;
+# after that non-sampling patch, only assembly was resubmitted:
+bash hpc/hellbender/submit_assemble.sh
+\end{verbatim}
+
+The long-run submit script was protected by
+\code{HB_ALLOW_LONGRUN_SUBMIT="YES"}. The final assembler wrote
+\code{LONGRUN_COMPLETE.txt}, verified 160 simulation fits and 16 real-data
+chains, and wrote results to \code{results/manuscript/full}.  The initial
+recovery remains in its separate project root and was not overwritten. Headless
+PNG generation on Hellbender required rendering PDF figures with Ghostscript
+because Cairo/X11 PNG support was unavailable.
+
+\section{Artifact inventory}
+
+This dossier is self-contained with respect to public outputs. It includes:
+
+\begin{itemize}
+  \item the nine final figure PDFs under \code{figures/};
+  \item generated LaTeX tables under \code{tables/};
+  \item all publication CSV summaries and real-data audit CSV summaries under
+  \code{source_data/};
+  \item the four full model diagnostic PDFs under \code{diagnostics/};
+  \item the report source \code{report.tex}, original recovery table builder, and
+  long-run asset builder.
+\end{itemize}
+
+Controlled individual-level data are not duplicated in the public report bundle.
+The report's local working folder may contain a controlled analysis object used
+only to generate aggregated descriptive values; it must not be redistributed.
+
+\section{Selected references}
+
+\begin{thebibliography}{9}
+\bibitem{quintana2016}
+Quintana, F. A., Johnson, W. O., Waetjen, L. E., and Gold, E. B. (2016).
+Bayesian nonparametric longitudinal data analysis.
+\emph{Journal of the American Statistical Association}, 111(515), 1168--1181.
+
+\bibitem{gelman2013}
+Gelman, A., Carlin, J. B., Stern, H. S., Dunson, D. B., Vehtari, A., and
+Rubin, D. B. (2013). \emph{Bayesian Data Analysis}, third edition.
+Chapman \& Hall/CRC.
+
+\bibitem{vehtari2021}
+Vehtari, A., Gelman, A., Simpson, D., Carpenter, B., and Buerkner, P.-C. (2021).
+Rank-normalization, folding, and localization: an improved \(\Rhat\) for assessing
+convergence of MCMC. \emph{Bayesian Analysis}, 16(2), 667--718.
+
+\bibitem{sethuraman1994}
+Sethuraman, J. (1994). A constructive definition of Dirichlet priors.
+\emph{Statistica Sinica}, 4, 639--650.
+\end{thebibliography}
+
+\clearpage
+\appendix
+\section{All monitored real-data convergence statistics}
+
+\begin{center}
+\footnotesize
+\input{tables/longrun_real_rhat_all.tex}
+\end{center}
+
+\clearpage
+\section{Recovered real-data hyperparameter summaries}
+
+\begin{center}
+\footnotesize
+\begin{adjustbox}{max width=\linewidth}
+\input{tables/longrun_real_hyperparameters.tex}
+\end{adjustbox}
+\end{center}
+
+\clearpage
+\section{Complete long-run simulation accuracy tables}
+\label{app:long-sim}
+
+\subsection*{Empirical coverage}
+\begin{center}
+\input{tables/longrun_coverage.tex}
+\end{center}
+
+\subsection*{Mean absolute deviation (AAD)}
+\begin{center}
+\input{tables/longrun_aad.tex}
+\end{center}
+
+\subsection*{Mean squared deviation (ASD)}
+\begin{center}
+\input{tables/longrun_asd.tex}
+\end{center}
+
+\clearpage
+\section{Initial short-chain manuscript simulation tables}
+\label{app:full-sim-tables}
+
+The following four pages are the tables generated during the first recovery from
+all 1,600 500-iteration accuracy fits. They preserve the original recovered
+artifact but should not replace the long-run tables above.
+
+\embeddedsimtablepage{tables/simulation_table_page-1.png}
+\embeddedsimtablepage{tables/simulation_table_page-2.png}
+\embeddedsimtablepage{tables/simulation_table_page-3.png}
+\embeddedsimtablepage{tables/simulation_table_page-4.png}
+
+\clearpage
+\section{Representative pages from real-data diagnostic PDFs}
+
+The first two pages from each model's diagnostic file are reproduced below for
+convenient visual review. The complete diagnostic PDFs remain in the
+\code{diagnostics/} directory.
+
+\embeddedpdfpage{diagnostics/m0_longrun_diagnostics.pdf}{1}
+\embeddedpdfpage{diagnostics/m0_longrun_diagnostics.pdf}{2}
+\embeddedpdfpage{diagnostics/m1_longrun_diagnostics.pdf}{1}
+\embeddedpdfpage{diagnostics/m1_longrun_diagnostics.pdf}{2}
+\embeddedpdfpage{diagnostics/m2_longrun_diagnostics.pdf}{1}
+\embeddedpdfpage{diagnostics/m2_longrun_diagnostics.pdf}{2}
+\embeddedpdfpage{diagnostics/m3_longrun_diagnostics.pdf}{1}
+\embeddedpdfpage{diagnostics/m3_longrun_diagnostics.pdf}{2}
+
+\clearpage
+\section{Provenance note}
+
+The report was updated on 25 August 2026 from the original manuscript PDF, the
+technical recovery dossier, the recovered post-hotfix source tree, the earlier
+publication-output and real-data audit bundles, and the completed long-run result
+archive. Numerical values in tables and new figures are generated directly from
+copied CSV outputs rather than manually transcribed. This document does not claim
+that the abandoned manuscript's authors approved the recovered specification.
+
+\end{document}

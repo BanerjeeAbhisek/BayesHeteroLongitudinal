@@ -1,0 +1,21 @@
+SSM separate long-chain validation run
+assembled_utc=2026-08-25 15:43:23 UTC
+simulation_models=M0,M1,M2,M3
+simulation_scenarios=D0,D1,D2,D3
+simulation_replicates_per_cell=10
+simulation_total_fits=160
+simulation_subjects=100
+simulation_visits=10
+simulation_iterations=10000
+simulation_burn=2000
+simulation_retained_draws=8000
+simulation_chains_per_dataset=1
+real_models=M0,M1,M2,M3
+real_chains_per_model=4
+real_iterations_per_chain=10000
+real_burn_per_chain=2000
+real_retained_draws_per_chain=8000
+real_subjects=537
+real_visits=5
+warning=Simulation fits use one chain per independently generated dataset; R-hat is therefore unavailable for individual simulation fits.
+warning=Iteration count alone does not establish convergence; inspect real-data R-hat and diagnostic PDFs before interpretation.

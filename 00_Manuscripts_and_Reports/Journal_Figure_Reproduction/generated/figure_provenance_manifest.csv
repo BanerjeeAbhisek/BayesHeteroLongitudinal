@@ -1,0 +1,6 @@
+"journal_filename","role","provenance","sha256"
+"Dey_Figure1.pdf","Main Figure 1","<repository-root>/04_Controlled_Data/Raw_and_Documentation/data/raw/anish.ced.cohort.0.csv","a95754576f309b0f321565e082d2546baba5db54b272c9bd0896f9ebd8951b97"
+"Dey_Figure2.pdf","Main Figure 2","<repository-root>/02_Outputs/LongRun_2026-08-25/tables/longrun_accuracy_summary.csv","db91b3fc30b0ef9a07fe245424f750241585ca24e27317810e46c4e88d9048ba"
+"sensitivity_covariance.pdf","Supplement S1 covariance panels","<repository-root>/00_Manuscripts_and_Reports/SSM_Comprehensive_LongRun_Report/figures/Figure_07_heterogeneity_sensitivity.pdf","7291ca0aa68cf96a691fc05205564eb7e7341993835e7647b8a0281a4ba62e3c"
+"sensitivity_coefficients.pdf","Supplement S1 coefficient panels","<repository-root>/00_Manuscripts_and_Reports/SSM_Comprehensive_LongRun_Report/figures/Figure_08_beta_sensitivity.pdf","d35a5a567f9e8884c6b94de8df35d2f6fa2253430c3a541e62dbbc863b3bd430"
+"clinical_traces.pdf","Supplement S2 clinical trace panels","<repository-root>/00_Manuscripts_and_Reports/SSM_Comprehensive_LongRun_Report/figures/Figure_15_real_trace_montage.pdf","586622e0ed2e3041b95a04e94435dc42e17882f765dc8689c1b9ef2f39dcd951"

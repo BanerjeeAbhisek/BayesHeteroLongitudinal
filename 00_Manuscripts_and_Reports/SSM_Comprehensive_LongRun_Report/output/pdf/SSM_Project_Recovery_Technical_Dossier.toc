@@ -1,0 +1,47 @@
+\contentsline {section}{\numberline {1}How to read this dossier}{4}{section.1}%
+\contentsline {section}{\numberline {2}Executive summary}{4}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Scientific question}{4}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}What was recovered and completed}{4}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}What is scientifically usable now}{5}{subsection.2.3}%
+\contentsline {subsection}{\numberline {2.4}What is not yet publication-ready}{5}{subsection.2.4}%
+\contentsline {section}{\numberline {3}Statistical framework}{6}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Generic longitudinal model}{6}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Global-local variance hierarchy}{6}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}The four active model families}{8}{subsection.3.3}%
+\contentsline {subsubsection}{\numberline {3.3.1}M0: finite Dirichlet-process approximation for serial covariance}{8}{subsubsection.3.3.1}%
+\contentsline {subsubsection}{\numberline {3.3.2}M1: heterogeneous random-intercept variance}{8}{subsubsection.3.3.2}%
+\contentsline {subsubsection}{\numberline {3.3.3}M2: heterogeneous serial-process variance and correlation}{8}{subsubsection.3.3.3}%
+\contentsline {subsubsection}{\numberline {3.3.4}M3 in the active accuracy and real-data files}{8}{subsubsection.3.3.4}%
+\contentsline {subsection}{\numberline {3.4}A second, materially different M3 used for sensitivity figures}{9}{subsection.3.4}%
+\contentsline {section}{\numberline {4}Posterior computation and reproducibility}{10}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Sampling strategy}{10}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Hellbender workload actually completed}{10}{subsection.4.2}%
+\contentsline {subsection}{\numberline {4.3}Seeds and deterministic task mapping}{10}{subsection.4.3}%
+\contentsline {section}{\numberline {5}Simulation study A: heterogeneity sensitivity}{10}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Executed data-generating mechanism}{10}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}Representative posterior behavior}{11}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}Sensitivity results}{13}{subsection.5.3}%
+\contentsline {section}{\numberline {6}Simulation study B: model-by-scenario accuracy}{15}{section.6}%
+\contentsline {subsection}{\numberline {6.1}Executed generator}{15}{subsection.6.1}%
+\contentsline {subsection}{\numberline {6.2}Evaluation targets and metrics}{15}{subsection.6.2}%
+\contentsline {subsection}{\numberline {6.3}Accuracy results}{16}{subsection.6.3}%
+\contentsline {section}{\numberline {7}Posterior predictive check}{18}{section.7}%
+\contentsline {section}{\numberline {8}Manuscript intention versus executed simulation}{19}{section.8}%
+\contentsline {section}{\numberline {9}Real-data analysis}{21}{section.9}%
+\contentsline {subsection}{\numberline {9.1}Available data and preprocessing}{21}{subsection.9.1}%
+\contentsline {subsection}{\numberline {9.2}Real-data computation}{22}{subsection.9.2}%
+\contentsline {subsection}{\numberline {9.3}Fixed-effect summaries}{23}{subsection.9.3}%
+\contentsline {subsection}{\numberline {9.4}Convergence audit}{23}{subsection.9.4}%
+\contentsline {subsection}{\numberline {9.5}In-sample fit summaries}{24}{subsection.9.5}%
+\contentsline {section}{\numberline {10}Figure and table map}{25}{section.10}%
+\contentsline {section}{\numberline {11}Known defects, limitations, and required next steps}{25}{section.11}%
+\contentsline {subsection}{\numberline {11.1}Statistical defects that block publication}{25}{subsection.11.1}%
+\contentsline {subsection}{\numberline {11.2}Documentation and scientific-context gaps}{26}{subsection.11.2}%
+\contentsline {subsection}{\numberline {11.3}Recommended publication sequence}{26}{subsection.11.3}%
+\contentsline {section}{\numberline {12}Reproduction guide}{27}{section.12}%
+\contentsline {section}{\numberline {13}Artifact inventory}{27}{section.13}%
+\contentsline {section}{\numberline {A}All monitored real-data convergence statistics}{28}{appendix.A}%
+\contentsline {section}{\numberline {B}Recovered real-data hyperparameter summaries}{29}{appendix.B}%
+\contentsline {section}{\numberline {C}Complete simulation accuracy tables}{30}{appendix.C}%
+\contentsline {section}{\numberline {D}Representative pages from real-data diagnostic PDFs}{35}{appendix.D}%
+\contentsline {section}{\numberline {E}Provenance note}{44}{appendix.E}%

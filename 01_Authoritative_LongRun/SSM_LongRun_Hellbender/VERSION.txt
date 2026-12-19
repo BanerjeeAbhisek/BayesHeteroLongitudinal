@@ -1,0 +1,6 @@
+SSM long-chain Hellbender fork 1.0.0 (2026-08-24)
+
+Simulation accuracy: M0-M3 x D0-D3 x 10 replicates, 10,000 iterations,
+2,000 burn-in, 8,000 retained draws, 100 subjects x 10 visits.
+Real data: M0-M3 x 4 independent chains, 10,000 iterations,
+2,000 burn-in, 537 subjects x 5 visits.

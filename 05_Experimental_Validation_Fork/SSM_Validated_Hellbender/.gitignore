@@ -1,0 +1,11 @@
+hpc/hellbender/logs/*
+!hpc/hellbender/logs/.gitkeep
+results/validation_v2/*
+!results/validation_v2/.gitkeep
+stan/gaussian_ar1
+stan/robust_ar1
+stan/*.hpp
+stan/*.o
+.Rhistory
+.Rproj.user/
+.DS_Store

@@ -1,0 +1,11 @@
+file_arg <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+root <- normalizePath(file.path(dirname(sub("^--file=", "", file_arg[1])), ".."), mustWork = TRUE)
+source(file.path(root, "R", "load_project.R"))
+load_recovered_project(root, compile_cpp = TRUE)
+
+data <- simulate_scenario("D0", n_subjects = 8, n_visits = 4, seed = 707L)
+fit0 <- homogeneous_sampler1(data, n_sim = 3L, MAX_SAMPLE = 100L)
+fit3 <- m3_trend_gl_ar_sampler_I(data, n_sim = 3L, MAX_SAMPLE = 100L)
+stopifnot(all(c("acc", "mcmc.df") %in% names(fit0)))
+stopifnot(all(c("acc", "mcmc.df") %in% names(fit3)))
+message("C++ core compiled and both representative samplers passed.")

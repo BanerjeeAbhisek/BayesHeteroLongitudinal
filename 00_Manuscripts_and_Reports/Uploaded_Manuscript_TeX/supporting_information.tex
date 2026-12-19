@@ -1,0 +1,196 @@
+% !TeX program = pdflatex
+\documentclass[AMA]{USG}
+\input{review-layout}
+\makeatletter\@ifpackageloaded{xcolor}{}{\usepackage{xcolor}}\makeatother
+
+% Toggle revision highlighting: change to \newcommand{\rev}[1]{#1} for a clean final build
+\newcommand{\rev}[1]{\textcolor{red}{#1}}
+
+\journal{Statistics in Medicine}
+\hypersetup{pdftitle={Supporting information for Bayesian scale mixtures for heterogeneous longitudinal covariance with an application to childhood attention scores},pdfauthor={Tanujit Dey, Jeffery M. Albert, Sounak Chakraborty, Abhisek Banerjee, Anish Mukherjee, Jeremy Gaskins}}
+
+\articletype{Supporting Information}
+\startpage{1}
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\theequation}{S\arabic{equation}}
+
+\begin{document}
+\title{Bayesian scale mixtures for heterogeneous longitudinal covariance with an application to childhood attention scores}
+
+\titlemark{Supporting information}
+
+\maketitle
+\pagestyle{review}\normalsize
+
+\section{Covariance and shrinkage calculations}\label{sec:S1}
+\subsection{Conditional variances and normalization}
+Let \(L_i\) be an independent gamma local variance with shape \(\alpha\) and common rate \(q\), conditional on the hyperparameters. Write \(a_i=\tau^2 L_i\) for a random-intercept variance. Then
+\[
+ E(a_i\mid\tau,\alpha,q)=\tau^2\alpha/q,\qquad
+ \frac{\operatorname{sd}(a_i\mid\tau,\alpha,q)}{E(a_i\mid\tau,\alpha,q)}
+     =\alpha^{-1/2}.
+\]
+The normalized representation uses \(\widetilde L_i=(q/\alpha)L_i\) and \(\widetilde\tau^2=\tau^2\alpha/q\). It leaves \(a_i=\widetilde\tau^2\widetilde L_i\) unchanged and gives \(\widetilde L_i\sim{\rm Gamma}(\alpha,\alpha)\). A prior on the original \(\tau\) need not induce the same prior on \(\widetilde\tau\) if \(q\) is random. The same calculation applies to the serial variance. With independent gamma variables of common rate,
+\[
+ \left(\frac{L_i}{\sum_jL_j}\right)_{i=1}^n
+       \sim {\rm Dirichlet}(\alpha,\ldots,\alpha).
+\]
+This describes shares of the component variance across subjects. The shares do not depend on the global scale. A small \(\alpha\) permits a few subjects to account for a large share. A large \(\alpha\) concentrates the local multipliers around their conditional mean.
+
+The proposed model specifies an independent half-Cauchy global scale under the mean-one parameterization. The sampler appendix also describes gamma local variances with rate \(1/(2\gamma^2)\) and an additional hyperparameter \(M\). The saved clinical summaries contain \(\gamma\) and \(M\) for each relevant component. Their presence precludes treating the mean-one hierarchy with independent global priors as a verified description of the fitted hyperpriors. The location of heterogeneity in Table~1 of the article can be established independently of this parameterization.
+
+For fixed local scales and correlation, integration over the Gaussian random effects gives the finite matrix \(V_i\) in the article. An unconditional prior covariance obtained by also integrating \(\tau^2\) need not exist under a half-Cauchy prior on \(\tau\). The simulation target averages conditional covariance matrices over subjects at each posterior draw.
+
+\subsection{Shrinkage under a gamma local variance}
+With \(d>0\) and a latent serial draw \(w_i\) held fixed, put \(r_i=Y_i-X_i\beta-w_i\). The adjusted mean \(\bar r_i\), conditional on \(b_i,w_i,\beta,d\), has distribution \(N(b_i,d/m_i)\). Combining it with \(b_i\sim N(0,a_i)\) gives
+\[
+ E(b_i\mid\cdot)=(1-\kappa_i)\bar r_i,\qquad
+ \operatorname{Var}(b_i\mid\cdot)=\frac{d}{m_i}(1-\kappa_i),\qquad
+ \kappa_i=\frac{d}{d+m_i a_i}.
+\]
+For \(a_i=\tau_r^2 L_i\), \(L_i\sim{\rm Gamma}(\alpha,\alpha)\), let \(c=d/(m_i\tau_r^2)\). Substitution of \(L_i=c(1-\kappa_i)/\kappa_i\), including the Jacobian \(c/\kappa_i^2\), gives the conditional shrinkage density
+\[
+ p(\kappa_i\mid c,\alpha)=\frac{(\alpha c)^\alpha}{\Gamma(\alpha)}
+   (1-\kappa_i)^{\alpha-1}\kappa_i^{-\alpha-1}
+   \exp\{-\alpha c(1-\kappa_i)/\kappa_i\},\qquad 0<\kappa_i<1 .
+\]
+Alternatively, integrate the serial term into \(R_i=v_i H_i(\rho_i)+d_iI_i\). For \(r_i^*=Y_i-X_i\beta\) and positive definite \(R_i\), the conditional posterior variance and mean are
+\[
+ S_i=(a_i^{-1}+\mathbf 1^{\mathsf T}R_i^{-1}\mathbf 1)^{-1},\qquad
+ E(b_i\mid r_i^*,a_i,R_i)=S_i\,\mathbf 1^{\mathsf T}R_i^{-1}r_i^*.
+\]
+This formulation covers M3, whose \(R_i\) consists entirely of the direct autoregressive residual. The adjusted visit average in the first expression and the precision-weighted residual in the second use different conditioning information.
+
+\subsection{Marginal likelihood and reconstruction of an observed trajectory}
+Let \(r_i^*=y_i-X_i\beta\). Conditional on the local covariance parameters, including class membership for M0, integrating the intercept and serial effects gives the log likelihood
+\[
+ \ell(\beta,\{V_i\})=-\tfrac12\sum_i
+ \bigl\{\log|V_i|+(r_i^*)^{\mathsf T}V_i^{-1}r_i^*\bigr\}+\text{constant}.
+\]
+For M0--M2 the latent signal \(\theta_i\) has conditional covariance \(A_i=a_iJ_i+v_iH_i(\rho_i)=V_i-d_iI_i\). Its conditional covariance with \(Y_i\) is also \(A_i\). Gaussian conditioning gives
+\[
+ E(\theta_i\mid y_i,\beta,V_i,d_i)
+    =X_i\beta+A_iV_i^{-1}r_i^*
+    =y_i-d_iV_i^{-1}r_i^*,\qquad
+ \operatorname{Var}(\theta_i\mid y_i,\beta,V_i,d_i)
+    =A_i-A_iV_i^{-1}A_i .
+\]
+For fixed nonsingular \(A_i\), this reconstruction tends to the observed scores as \(d_i\) tends to zero. An arbitrarily small discrepancy on the observed outcomes is therefore possible without establishing accuracy at an unobserved visit. In M3 the stored signal has covariance \(a_iJ_i\) with \(Y_i\), so its conditional mean is \(X_i\beta+a_iJ_iV_i^{-1}r_i^*\). This difference explains why the in-sample signal discrepancies do not rank the four models as forecasters.
+
+\subsection{What the lag structure identifies}
+For a regular grid write \(C_0=a+v+d\) and \(C_h=a+v\rho^h\) for the theoretical covariances of a given subject at positive integer lags \(h\). When \(C_1-C_2\ne0\), \((C_2-C_3)/(C_1-C_2)=\rho\). This identity concerns the theoretical covariance at a given parameter value. Each child supplies only a single short trajectory from which to learn it. At \(\rho=0\) separate \(v\) and \(d\) are unidentified from \(C_0\), while near \(\rho=1\) the denominator becomes small. When \(\rho_i\) varies across children, a ratio formed from population-average covariances generally differs from the average \(\rho_i\).
+
+The unit used in \(H_i\) must be explicit. If the age differences 2, 4, 6 and 8 are used as integer exponents, positive and negative annual correlations give the same correlation matrix. If visits are coded 1 through 5, odd-lag correlations retain their sign. The computational report describes bounded correlation updates. Its description of positive M2 bounds is inconsistent with the reported negative lower quantile for M2 correlations. We therefore omit a clinical estimate of the sign or annual magnitude of persistence.
+
+\subsection{A distributional implication for within-child changes}
+Let \(\Delta_h\) denote a mean-adjusted within-child change across \(h\) visits. Hold the population regression and covariance hyperparameters fixed and take expectations over subjects and outcomes. Conditional on subject covariance parameters, \(\Delta_h\) has a centered normal distribution with variance \(2B_h\), where \(B_h=v_i(1-\rho_i^h)+d_i\). Its second and fourth moments are \(2E(B_h)\) and \(12 E(B_h^2)\), respectively. Provided the moments exist, the excess kurtosis is therefore \(3\operatorname{Var}(B_h)/E(B_h)^2\). Random-intercept heterogeneity contributes nothing to this expression.
+
+In particular, suppose \(\rho_i=\rho\), \(d_i=d\) and \(v_i=\tau_s^2 L_i\), with \(L_i\sim{\rm Gamma}(\alpha_s,\alpha_s)\). The excess kurtosis is
+\[
+ \frac{3}{\alpha_s}
+ \left\{\frac{\tau_s^2(1-\rho^h)}{d+\tau_s^2(1-\rho^h)}\right\}^{\!2}.
+\]
+Under these restrictions the expected covariance is invariant to \(\alpha_s\). Short-interval changes carry little information about serial-scale heterogeneity when the independent noise dominates their variance. Varying the noise variance or persistence across subjects also changes the fourth moment, and the bounded clinical score can further affect its interpretation.
+
+\section{Four-scenario simulation results}\label{sec:S2}
+The study used 16 model--scenario cells, each with ten independently generated datasets, one chain per dataset, and 8,000 retained draws after 2,000 burn-in iterations. Let \(e_{rk}=\widehat\psi_{rk}-\psi_{rk}\) for coordinate \(k\) in dataset \(r\), with \(\widehat\psi\) the posterior mean. For a target of dimension \(K\), the mean absolute error is \((10K)^{-1}\sum_{r,k}|e_{rk}|\) and the mean squared error is \((10K)^{-1}\sum_{r,k}e_{rk}^2\). Table~\ref{tab:full} lists these statistics and the coverage of coordinatewise central 95\% intervals. For \(\nu\), the absolute errors have units of squared response.
+
+If \(c_r\) is the fraction of covered coordinates in dataset \(r\), a replicate-based Monte Carlo standard error is \(\mathrm{sd}(c_1,\ldots,c_{10})/\sqrt{10}\). It cannot be recovered from the mean alone. Treating coordinates as independent replications can understate that uncertainty. Errors and coverage for \(\theta\) involve different fitted signals for M0--M2 and M3, as explained in the article.
+
+\begin{table}[!ht]
+\centering
+\caption{Long-run recovery of regression coefficients, the fitted signal and the average covariance.}\label{tab:full}
+\small\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llrrr rrr rrr@{}}
+\toprule
+&& \multicolumn{3}{c}{Coverage} & \multicolumn{3}{c}{Mean absolute error} & \multicolumn{3}{c}{Mean squared error}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(l){9-11}
+Scenario & Model & \(\beta\) & \(\theta\) & \(\nu\) & \(\beta\) & \(\theta\) & \(\nu\) & \(\beta\) & \(\theta\) & \(\nu\)\\
+\midrule
+\inputrows{tables/simulation-rows.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+In the long-run experiment, mean wall-clock times per fit were 1.30, 0.16, 0.21 and 0.24 hours for M0, M1, M2 and M3, respectively, on the computing system used.
+
+\section{Random-slope sensitivity experiment}\label{sec:S3}
+For the sensitivity experiment the random component of the response was \(b_{0i}+t_j b_{1i}+w_{ij}+\epsilon_{ij}\). Conditional on the local scales, the intercept--slope covariance matrix was
+\[
+ \begin{pmatrix}
+  1 & -0.25(2.5)\sqrt{L_{ri}}\\
+  -0.25(2.5)\sqrt{L_{ri}} & 6.25 L_{ri}
+ \end{pmatrix}.
+\]
+The serial covariance was \(6.25 L_{ei}H(0.25)\), independent noise variance was 1, and \(L_{ri}\) and \(L_{ei}\) were drawn independently from \({\rm Gamma}(\alpha,\alpha)\). The C++ fit held the independent variance at 1. Each of \(\alpha=0.5,0.75,1,1.5,2,5\) had ten replicates. Each heterogeneous fit used 10,000 iterations and discarded the first 5,000. Table~\ref{tab:sens} reports mean absolute errors pooled over the 60 datasets. Figure~\ref{fig:sens} gives the parameter-specific results by shape. There is considerable variation across replications at a fixed shape, particularly for the intercept--slope correlation. \rev{Across all values of \(\alpha\), both the heterogeneous and homogeneous fits systematically underestimated the serial correlation \(\rho_e\) and overestimated the global serial variance \(\tau_e^2\).}
+
+\begin{table}[!ht]
+\centering
+\caption{Mean absolute estimation error in the random-slope sensitivity experiment.}\label{tab:sens}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Quantity & Heterogeneous & Homogeneous\\
+\midrule
+Intercept--slope correlation & 0.171 & 0.259\\
+Serial correlation & 0.066 & 0.055\\
+Global slope variance & 1.026 & 1.048\\
+Global serial variance & 0.863 & 0.960\\
+Regression intercept \(\beta_0\) & 3.673 & 3.685\\
+Continuous coefficient \(\beta_1\) & 0.185 & 0.187\\
+Binary coefficient \(\beta_2\) & 0.314 & 0.370\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A posterior predictive check for one simulated dataset at \(\alpha=1\) used 1,000 replicated draws. The reported two-sided posterior predictive tail areas were 0.714 for the mean lag-one correlation, 0.226, 0.876 and 0.762 for the 5th, 50th and 95th percentiles of the within-subject standard deviation, and 0.352, 0.896 and 0.766 for the corresponding percentiles of lag-one covariance. These discrepancies summarize one simulated fit. No corresponding check was available for the childhood data.
+
+\section{Five-visit application}\label{sec:S4}
+For M0 to M3 respectively, the four chains used seed ranges 20262101--20262104, 20272101--20272104, 20282101--20282104 and 20292101--20292104. Summaries in Table~\ref{tab:coef} pool 32,000 retained draws per model. Each chain contributes nominally 8,000 draws. None of these counts measures effective sample size. The numerical diagnostics in Table~\ref{tab:rhat} use unsplit chains and at most the first three coordinates of the monitored non-regression vectors. Effective sample sizes, Monte Carlo errors and diagnostics for each subject's \(V_i\) were unavailable. Figure~\ref{fig:trace} illustrates the disagreement using the saved traces. The marginal distribution of an indexed mixture component can also depend on the numbering of its components.
+
+An in-sample outcome discrepancy is especially sensitive to whether the fit conditions on the same observation through a latent serial draw. In-sample mean squared outcome discrepancies were 26.283, 2.557, 0.004 and 31.268 for M0--M3. No held-out scores or individual prediction intervals are available from these fits. For a common future-observation target, partition a draw-conditional \(V_i\) into observed (\(o\)) and held-out (\(h\)) blocks, and denote the population means by \(\mu_o,\mu_h\). The Gaussian conditional distribution has mean \(\mu_h+V_{ho}V_{oo}^{-1}(y_o-\mu_o)\) and variance \(V_{hh}-V_{ho}V_{oo}^{-1}V_{oh}\). Prediction for an observed child would average these distributions over a posterior fitted using only training scores. This defines a prospective comparison separate from the reported in-sample errors.
+
+\begin{table}[!ht]
+\centering
+\caption{Pooled clinical fixed effects with their own classical unsplit \(\widehat R\). All four fits have covariance parameters with substantial between-chain disagreement.}\label{tab:coef}
+\small\begin{tabular}{@{}llrrcr@{}}
+\toprule
+Model & Term & Mean & SD & Central 95\% interval & \(\widehat R\)\\
+\midrule
+\inputrows{tables/clinical-rows.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!ht]
+\centering
+\caption{Classical unsplit \(\widehat R\) for all parameters in the numerical clinical audit. Subscripts in brackets follow the stored parameter indexing.}\label{tab:rhat}
+\small\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Parameter & M0 & M1 & M2 & M3\\
+\midrule
+\inputrows{tables/rhat-rows.tex}
+\bottomrule
+\end{tabular}
+\par\smallskip\raggedright\small\noindent A dash denotes a parameter absent from that model's numerical audit.
+\end{table}
+
+\clearpage
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.83\linewidth,height=0.46\textheight,keepaspectratio]{sensitivity_covariance.pdf}
+\par\medskip
+\includegraphics[width=0.96\linewidth,height=0.25\textheight,keepaspectratio]{sensitivity_coefficients.pdf}
+\caption{Covariance and fixed-effect estimates by gamma shape in the random-slope experiment. The upper four panels show the intercept--slope correlation, serial correlation, slope variance and serial variance. The lower three show the regression coefficients. Points show the ten replicate estimates for each method and shape, with connecting lines summarizing the methods. Horizontal dashed lines mark the generating values.}\label{fig:sens}
+\end{figure}
+
+\clearpage
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{clinical_traces.pdf}
+\caption{Four chain-specific traces and marginal histograms per selected clinical parameter. Rows show an indexed serial scale for M0, the common noise scale for M1, the intercept coefficient for M2 and the global residual scale for M3. Each column corresponds to one chain. The plotting scales can differ between chains, so Table~\ref{tab:rhat} gives the quantitative between-chain comparisons.}\label{fig:trace}
+\end{figure}
+
+\end{document}

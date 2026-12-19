@@ -1,0 +1,5 @@
+"task_id","model","prior_profile","seed"
+1,"gaussian_ar1","primary",20760831
+2,"gaussian_ar1","weak",20760841
+3,"robust_ar1","primary",20760851
+4,"robust_ar1","weak",20760861

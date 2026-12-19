@@ -1,0 +1,7 @@
+SSM validation fork 0.1.1 (2026-08-21)
+
+This directory is an independent validation project. It does not write to or
+source the recovered manuscript pipeline.
+
+0.1.1 bounds AR(1) correlation at +/-0.98 and uses its analytic Cholesky
+factor, preventing numerical non-positive-definiteness at the boundary.

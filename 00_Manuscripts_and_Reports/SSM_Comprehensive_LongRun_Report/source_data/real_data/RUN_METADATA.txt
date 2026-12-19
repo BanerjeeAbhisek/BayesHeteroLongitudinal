@@ -1,0 +1,9 @@
+profile: full
+master_seed: 20250101
+generated_at: 2026-08-21 15:32:46 UTC
+R_version: R version 4.4.0 (2024-04-24)
+scientific_status: publication-scale configuration; convergence still requires review
+sensitivity_replicates: 10
+sensitivity_iterations: 10000
+accuracy_replicates: 100
+accuracy_iterations: 500

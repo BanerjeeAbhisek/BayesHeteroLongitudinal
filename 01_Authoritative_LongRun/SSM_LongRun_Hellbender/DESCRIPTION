@@ -1,0 +1,22 @@
+Package: SSMLongRunHellbender
+Type: Project
+Title: Long-Chain Stochastic Scale Mixture Validation on Hellbender
+Version: 1.0.0
+Authors@R: person("Recovery", "Team", role = c("cre", "aut"), email = "noreply@example.invalid")
+Description: Recovered and corrected simulation and real-data workflows for
+    Bayesian longitudinal stochastic scale mixture models M0 through M3.
+License: file LICENSE
+Encoding: UTF-8
+Depends: R (>= 4.2.0)
+Imports:
+    GIGrvg,
+    invgamma,
+    MASS,
+    mvtnorm,
+    nlme
+Suggests:
+    BH,
+    gridExtra,
+    Rcpp,
+    RcppArmadillo,
+    RcppProgress

@@ -1,0 +1,615 @@
+0 2000 4000 6000 8000
+54 55 56 57 58 59 60
+Chain 1 trace
+retained iteration
+beta[1]
+Chain 1 marginal
+beta[1]
+Frequency
+54 55 56 57 58 59 60
+0 100 200 300 400 500 600 700
+===PAGE===
+0 2000 4000 6000 8000
+2.0 2.5 3.0 3.5
+Chain 1 trace
+retained iteration
+beta[2]
+Chain 1 marginal
+beta[2]
+Frequency
+2.0 2.5 3.0 3.5
+0 200 400 600 800
+===PAGE===
+0 2000 4000 6000 8000
+−0.5 −0.4 −0.3 −0.2 −0.1 0.0
+Chain 1 trace
+retained iteration
+beta[3]
+Chain 1 marginal
+beta[3]
+Frequency
+−0.5 −0.4 −0.3 −0.2 −0.1 0.0
+0 200 400 600 800
+===PAGE===
+0 2000 4000 6000 8000
+−2 0 2 4 6 8 10
+Chain 1 trace
+retained iteration
+b[1]
+Chain 1 marginal
+b[1]
+Frequency
+0 5 10
+0 200 400 600
+===PAGE===
+0 2000 4000 6000 8000
+−5 0 5 10
+Chain 1 trace
+retained iteration
+b[2]
+Chain 1 marginal
+b[2]
+Frequency
+−5 0 5 10
+0 100 200 300 400 500 600
+===PAGE===
+0 2000 4000 6000 8000
+3.4 3.6 3.8 4.0 4.2 4.4 4.6
+Chain 1 trace
+retained iteration
+sigma.r
+Chain 1 marginal
+sigma.r
+Frequency
+3.4 3.6 3.8 4.0 4.2 4.4 4.6
+0 100 200 300 400
+===PAGE===
+0 2000 4000 6000 8000
+0.25 0.30 0.35 0.40 0.45 0.50
+Chain 1 trace
+retained iteration
+sigma
+Chain 1 marginal
+sigma
+Frequency
+0.25 0.30 0.35 0.40 0.45 0.50
+0 100 200 300 400
+===PAGE===
+0 2000 4000 6000 8000
+1 2 3 4 5
+Chain 1 trace
+retained iteration
+lambda.s[1]
+Chain 1 marginal
+lambda.s[1]
+Frequency
+1 2 3 4 5
+0 100 200 300 400 500 600
+===PAGE===
+0 2000 4000 6000 8000
+1 2 3 4 5
+Chain 1 trace
+retained iteration
+lambda.s[2]
+Chain 1 marginal
+lambda.s[2]
+Frequency
+1 2 3 4 5
+0 100 200 300 400 500
+===PAGE===
+0 2000 4000 6000 8000
+0.6 0.7 0.8 0.9 1.0
+Chain 1 trace
+retained iteration
+alpha.s
+Chain 1 marginal
+alpha.s
+Frequency
+0.6 0.7 0.8 0.9 1.0
+0 50 100 150 200 250 300 350
+===PAGE===
+0 2000 4000 6000 8000
+0.8 1.0 1.2 1.4 1.6
+Chain 1 trace
+retained iteration
+gamma.s
+Chain 1 marginal
+gamma.s
+Frequency
+0.8 1.0 1.2 1.4 1.6
+0 200 400 600 800
+===PAGE===
+0 2000 4000 6000 8000
+4 5 6 7
+Chain 1 trace
+retained iteration
+tau.s
+Chain 1 marginal
+tau.s
+Frequency
+4 5 6 7
+0 200 400 600 800
+===PAGE===
+0 2000 4000 6000 8000
+−0.5 0.0 0.5 1.0
+Chain 1 trace
+retained iteration
+rho[1]
+Chain 1 marginal
+rho[1]
+Frequency
+−0.5 0.0 0.5 1.0
+0 100 200 300 400 500 600 700
+===PAGE===
+0 2000 4000 6000 8000
+−0.2 0.0 0.2 0.4 0.6 0.8
+Chain 1 trace
+retained iteration
+rho[2]
+Chain 1 marginal
+rho[2]
+Frequency
+−0.2 0.0 0.2 0.4 0.6 0.8
+0 50 100 150 200 250 300
+===PAGE===
+0 2000 4000 6000 8000
+53 54 55 56 57 58 59 60
+Chain 2 trace
+retained iteration
+beta[1]
+Chain 2 marginal
+beta[1]
+Frequency
+54 56 58 60
+0 200 400 600 800 1000
+===PAGE===
+0 2000 4000 6000 8000
+2.0 2.5 3.0 3.5
+Chain 2 trace
+retained iteration
+beta[2]
+Chain 2 marginal
+beta[2]
+Frequency
+2.0 2.5 3.0 3.5
+0 200 400 600 800 1000
+===PAGE===
+0 2000 4000 6000 8000
+−0.5 −0.4 −0.3 −0.2 −0.1 0.0
+Chain 2 trace
+retained iteration
+beta[3]
+Chain 2 marginal
+beta[3]
+Frequency
+−0.5 −0.4 −0.3 −0.2 −0.1 0.0 0.1
+0 100 200 300 400 500
+===PAGE===
+0 2000 4000 6000 8000
+0 5 10
+Chain 2 trace
+retained iteration
+b[1]
+Chain 2 marginal
+b[1]
+Frequency
+0 5 10
+0 100 200 300 400 500
+===PAGE===
+0 2000 4000 6000 8000
+0 5 10
+Chain 2 trace
+retained iteration
+b[2]
+Chain 2 marginal
+b[2]
+Frequency
+0 5 10
+0 100 200 300 400 500
+===PAGE===
+0 2000 4000 6000 8000
+3.5 4.0 4.5
+Chain 2 trace
+retained iteration
+sigma.r
+Chain 2 marginal
+sigma.r
+Frequency
+3.5 4.0 4.5
+0 100 200 300 400 500 600 700
+===PAGE===
+0 2000 4000 6000 8000
+0.30 0.35 0.40 0.45 0.50
+Chain 2 trace
+retained iteration
+sigma
+Chain 2 marginal
+sigma
+Frequency
+0.30 0.35 0.40 0.45 0.50
+0 100 200 300
+===PAGE===
+0 2000 4000 6000 8000
+1 2 3 4 5 6 7
+Chain 2 trace
+retained iteration
+lambda.s[1]
+Chain 2 marginal
+lambda.s[1]
+Frequency
+1 2 3 4 5 6 7
+0 100 200 300 400 500
+===PAGE===
+0 2000 4000 6000 8000
+1 2 3 4 5 6 7
+Chain 2 trace
+retained iteration
+lambda.s[2]
+Chain 2 marginal
+lambda.s[2]
+Frequency
+1 2 3 4 5 6 7
+0 100 200 300 400
+===PAGE===
+0 2000 4000 6000 8000
+0.6 0.7 0.8 0.9
+Chain 2 trace
+retained iteration
+alpha.s
+Chain 2 marginal
+alpha.s
+Frequency
+0.6 0.7 0.8 0.9
+0 100 200 300 400 500
+===PAGE===
+0 2000 4000 6000 8000
+1.0 1.5 2.0 2.5
+Chain 2 trace
+retained iteration
+gamma.s
+Chain 2 marginal
+gamma.s
+Frequency
+1.0 1.5 2.0 2.5
+0 200 400 600 800
+===PAGE===
+0 2000 4000 6000 8000
+2.5 3.0 3.5 4.0 4.5 5.0 5.5
+Chain 2 trace
+retained iteration
+tau.s
+Chain 2 marginal
+tau.s
+Frequency
+2.5 3.0 3.5 4.0 4.5 5.0 5.5
+0 200 400 600 800
+===PAGE===
+0 2000 4000 6000 8000
+−0.5 0.0 0.5
+Chain 2 trace
+retained iteration
+rho[1]
+Chain 2 marginal
+rho[1]
+Frequency
+−0.5 0.0 0.5
+0 100 200 300 400 500 600
+===PAGE===
+0 2000 4000 6000 8000
+−0.5 0.0 0.5
+Chain 2 trace
+retained iteration
+rho[2]
+Chain 2 marginal
+rho[2]
+Frequency
+−0.5 0.0 0.5
+0 100 200 300 400 500 600 700
+===PAGE===
+0 2000 4000 6000 8000
+56 58 60 62
+Chain 3 trace
+retained iteration
+beta[1]
+Chain 3 marginal
+beta[1]
+Frequency
+54 56 58 60 62
+0 100 200 300 400 500
+===PAGE===
+0 2000 4000 6000 8000
+1.5 2.0 2.5 3.0
+Chain 3 trace
+retained iteration
+beta[2]
+Chain 3 marginal
+beta[2]
+Frequency
+1.5 2.0 2.5 3.0
+0 100 200 300 400 500
+===PAGE===
+0 2000 4000 6000 8000
+−0.6 −0.5 −0.4 −0.3 −0.2 −0.1
+Chain 3 trace
+retained iteration
+beta[3]
+Chain 3 marginal
+beta[3]
+Frequency
+−0.6 −0.5 −0.4 −0.3 −0.2 −0.1 0.0
+0 100 200 300 400 500 600
+===PAGE===
+0 2000 4000 6000 8000
+−5 0 5 10
+Chain 3 trace
+retained iteration
+b[1]
+Chain 3 marginal
+b[1]
+Frequency
+−10 −5 0 5 10
+0 100 200 300 400
+===PAGE===
+0 2000 4000 6000 8000
+−5 0 5 10 15
+Chain 3 trace
+retained iteration
+b[2]
+Chain 3 marginal
+b[2]
+Frequency
+−5 0 5 10 15
+0 100 200 300 400 500 600 700
+===PAGE===
+0 2000 4000 6000 8000
+3.5 4.0 4.5 5.0
+Chain 3 trace
+retained iteration
+sigma.r
+Chain 3 marginal
+sigma.r
+Frequency
+3.5 4.0 4.5 5.0
+0 100 200 300 400 500
+===PAGE===
+0 2000 4000 6000 8000
+0.25 0.30 0.35 0.40 0.45 0.50 0.55
+Chain 3 trace
+retained iteration
+sigma
+Chain 3 marginal
+sigma
+Frequency
+0.25 0.30 0.35 0.40 0.45 0.50 0.55
+0 100 200 300 400
+===PAGE===
+0 2000 4000 6000 8000
+1 2 3 4 5 6 7
+Chain 3 trace
+retained iteration
+lambda.s[1]
+Chain 3 marginal
+lambda.s[1]
+Frequency
+1 2 3 4 5 6 7
+0 100 200 300 400
+===PAGE===
+0 2000 4000 6000 8000
+1 2 3 4 5 6 7
+Chain 3 trace
+retained iteration
+lambda.s[2]
+Chain 3 marginal
+lambda.s[2]
+Frequency
+1 2 3 4 5 6 7
+0 100 200 300 400
+===PAGE===
+0 2000 4000 6000 8000
+0.6 0.7 0.8 0.9
+Chain 3 trace
+retained iteration
+alpha.s
+Chain 3 marginal
+alpha.s
+Frequency
+0.6 0.7 0.8 0.9
+0 100 200 300 400 500
+===PAGE===
+0 2000 4000 6000 8000
+1.0 1.5 2.0 2.5
+Chain 3 trace
+retained iteration
+gamma.s
+Chain 3 marginal
+gamma.s
+Frequency
+1.0 1.5 2.0 2.5
+0 200 400 600 800
+===PAGE===
+0 2000 4000 6000 8000
+2.5 3.0 3.5 4.0 4.5 5.0 5.5
+Chain 3 trace
+retained iteration
+tau.s
+Chain 3 marginal
+tau.s
+Frequency
+2.5 3.0 3.5 4.0 4.5 5.0 5.5
+0 100 200 300 400
+===PAGE===
+0 2000 4000 6000 8000
+−0.5 0.0 0.5
+Chain 3 trace
+retained iteration
+rho[1]
+Chain 3 marginal
+rho[1]
+Frequency
+−0.5 0.0 0.5 1.0
+0 100 200 300 400 500 600 700
+===PAGE===
+0 2000 4000 6000 8000
+−0.4 −0.2 0.0 0.2 0.4 0.6 0.8
+Chain 3 trace
+retained iteration
+rho[2]
+Chain 3 marginal
+rho[2]
+Frequency
+−0.5 0.0 0.5
+0 100 200 300 400 500 600 700
+===PAGE===
+0 2000 4000 6000 8000
+55 56 57 58 59 60 61
+Chain 4 trace
+retained iteration
+beta[1]
+Chain 4 marginal
+beta[1]
+Frequency
+54 55 56 57 58 59 60 61
+0 100 200 300 400 500 600
+===PAGE===
+0 2000 4000 6000 8000
+1.5 2.0 2.5 3.0
+Chain 4 trace
+retained iteration
+beta[2]
+Chain 4 marginal
+beta[2]
+Frequency
+1.5 2.0 2.5 3.0
+0 200 400 600 800
+===PAGE===
+0 2000 4000 6000 8000
+−0.5 −0.4 −0.3 −0.2 −0.1
+Chain 4 trace
+retained iteration
+beta[3]
+Chain 4 marginal
+beta[3]
+Frequency
+−0.5 −0.4 −0.3 −0.2 −0.1
+0 100 200 300 400 500
+===PAGE===
+0 2000 4000 6000 8000
+−5 0 5 10
+Chain 4 trace
+retained iteration
+b[1]
+Chain 4 marginal
+b[1]
+Frequency
+−5 0 5 10
+0 200 400 600 800
+===PAGE===
+0 2000 4000 6000 8000
+−5 0 5 10 15
+Chain 4 trace
+retained iteration
+b[2]
+Chain 4 marginal
+b[2]
+Frequency
+−5 0 5 10 15
+0 100 200 300 400 500
+===PAGE===
+0 2000 4000 6000 8000
+2.5 3.0 3.5 4.0 4.5
+Chain 4 trace
+retained iteration
+sigma.r
+Chain 4 marginal
+sigma.r
+Frequency
+2.5 3.0 3.5 4.0 4.5
+0 100 200 300 400 500 600
+===PAGE===
+0 2000 4000 6000 8000
+0.25 0.30 0.35 0.40 0.45 0.50
+Chain 4 trace
+retained iteration
+sigma
+Chain 4 marginal
+sigma
+Frequency
+0.25 0.30 0.35 0.40 0.45 0.50
+0 100 200 300
+===PAGE===
+0 2000 4000 6000 8000
+1 2 3 4 5 6
+Chain 4 trace
+retained iteration
+lambda.s[1]
+Chain 4 marginal
+lambda.s[1]
+Frequency
+1 2 3 4 5 6
+0 100 200 300 400 500
+===PAGE===
+0 2000 4000 6000 8000
+1 2 3 4 5 6 7
+Chain 4 trace
+retained iteration
+lambda.s[2]
+Chain 4 marginal
+lambda.s[2]
+Frequency
+1 2 3 4 5 6 7
+0 100 200 300 400
+===PAGE===
+0 2000 4000 6000 8000
+0.60 0.65 0.70 0.75 0.80 0.85 0.90
+Chain 4 trace
+retained iteration
+alpha.s
+Chain 4 marginal
+alpha.s
+Frequency
+0.60 0.65 0.70 0.75 0.80 0.85 0.90
+0 50 100 150 200 250 300 350
+===PAGE===
+0 2000 4000 6000 8000
+1.0 1.5 2.0
+Chain 4 trace
+retained iteration
+gamma.s
+Chain 4 marginal
+gamma.s
+Frequency
+1.0 1.5 2.0
+0 100 200 300 400 500 600
+===PAGE===
+0 2000 4000 6000 8000
+3 4 5 6 7 8
+Chain 4 trace
+retained iteration
+tau.s
+Chain 4 marginal
+tau.s
+Frequency
+3 4 5 6 7 8
+0 200 400 600 800
+===PAGE===
+0 2000 4000 6000 8000
+−0.5 0.0 0.5
+Chain 4 trace
+retained iteration
+rho[1]
+Chain 4 marginal
+rho[1]
+Frequency
+−0.5 0.0 0.5 1.0
+0 100 200 300 400 500 600
+===PAGE===
+0 2000 4000 6000 8000
+−0.5 0.0 0.5
+Chain 4 trace
+retained iteration
+rho[2]
+Chain 4 marginal
+rho[2]
+Frequency
+−0.5 0.0 0.5 1.0
+0 100 200 300 400 500 600

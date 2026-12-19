@@ -1,0 +1,231 @@
+% !TeX program = pdflatex
+
+\documentclass[AMA]{USG}
+\input{review-layout}
+
+\makeatletter\@ifpackageloaded{xcolor}{}{\usepackage{xcolor}}\makeatother
+
+% Toggle revision highlighting: change to \newcommand{\rev}[1]{#1} for a clean final build
+\newcommand{\rev}[1]{\textcolor{red}{#1}}
+
+\journal{Statistics in Medicine}
+\hypersetup{pdftitle={Bayesian scale mixtures for heterogeneous longitudinal covariance with an application to childhood attention scores},pdfauthor={Tanujit Dey, Jeffery M. Albert, Sounak Chakraborty, Abhisek Banerjee, Anish Mukherjee, Jeremy Gaskins}}
+\articletype{Research Article}
+\startpage{1}
+\begin{document}
+\title{Bayesian scale mixtures for heterogeneous longitudinal covariance with an application to childhood attention scores}
+\author[1]{Tanujit Dey}
+\author[2]{Jeffery M. Albert}
+\author[3]{Sounak Chakraborty}
+\author[3]{Abhisek Banerjee}
+\author[4]{Anish Mukherjee}
+\author[5]{Jeremy Gaskins}
+
+\authormark{Dey, Albert, Chakraborty, Banerjee, Mukherjee, Gaskins}
+\titlemark{Heterogeneous covariance in short longitudinal studies}
+\address[1]{\orgdiv{Center for Surgery and Public Health, }\orgname{Case Western Reserve University, }\orgaddress{\state{Cleveland, Ohio }\country{USA}}}
+\address[2]{\orgdiv{Department of Population and Quantitative Health Sciences, }\orgname{Brigham and Women's Hospital and Harvard Medical School, }\orgaddress{\state{Boston, Massachusetts, }\country{USA}}}
+\address[3]{\orgdiv{Department of Statistics and Data Science, }\orgname{University of Missouri, }\orgaddress{\state{Columbia, Missouri, }\country{USA}}}
+ \address[4]{\orgdiv{Department of Statistics, }\orgname{Rice University, }\orgaddress{\state{Houston, Texas, }\country{USA}}}
+
+\address[5]{\orgdiv{Department of Bioinformatics and Biostatistics, }\orgname{University of Louisville, }\orgaddress{\state{ Louisville, Kentucky, }\country{USA}}}
+\corres{\raggedright Sounak Chakraborty, 209F Middlebush Hall, University of Missouri, Columbia, MO 65211, USA. \email{ChakrabortyS@missouri.edu}. Telephone +1 573 882 3916.}
+
+
+
+
+
+
+\titlemark{Heterogeneous covariance in short longitudinal studies}
+
+\keywords{Bayesian hierarchical models | childhood attention | covariance heterogeneity | longitudinal data | normal--gamma mixtures | serial correlation}
+\abstract[Abstract]{Persistent differences between children and fluctuations within a child can produce similar patterns in a short series of attention scores. We studied how the placement of heterogeneity in a longitudinal covariance model affects inference for regression coefficients, fitted trajectories and the population-average covariance. Three Bayesian models use scale mixtures for the random intercept, the serial process or both sources of variation. A finite-mixture model clusters children by serial covariance. In four simulation scenarios with 100 subjects and ten visits, each model was fitted to ten independently generated datasets per scenario. Across scenarios, nominal 95\% interval coverage for the average covariance was 93.7\% with heterogeneous intercepts and direct autoregressive residuals, 86.0\% with heterogeneous latent serial variation, 79.0\% with heterogeneous intercepts alone and 51.6\% with covariance clustering. When both intercept and serial scales varied, the mean absolute covariance error was 4.08 under the direct residual model and 32.22 under the heterogeneous-intercept model. Among models that reconstructed the latent serial process, heterogeneous intercepts alone gave the highest trajectory coverage (90.5\%). In 537 children \rev{from the Maternal Lifestyle Study} with attention scores at five visits from ages 5 to 13, the median within-child standard deviation was 4.4 points. Four chains per model disagreed on at least one covariance parameter. The simulations favor allowing serial variation when average covariance is the target. The childhood data illustrate how little five observations can establish about the source of an individual child's variability.}
+\maketitle
+\pagestyle{review}
+\normalsize
+
+\section{Introduction}\label{sec:intro}
+A child whose attention score remains elevated at successive visits and a child whose score rises for a single visit can have the same average score. The distinction matters when interpreting follow-up. A persistent elevation is consistent with a difference in the child's usual level. A temporary elevation could reflect a serially correlated departure from that level, an occasion-specific disturbance, or measurement error. A longitudinal study with visits two years apart offers little direct evidence for assigning a particular change to any one of these sources.
+
+Our motivating data contain childhood attention-problem scores at ages 5, 7, 9, 11 and 13 \rev{from the Maternal Lifestyle Study (MLS)}.\rev{\cite{lester2002maternal}} Among the 537 children in the analysis, the distribution of scores is concentrated near its lower observed boundary of 50 and extends to 95. Within-child variability also has a long upper tail (Figure~\ref{fig:attention}). A random-intercept model accommodates differences in level. A common serial covariance still asks a child with little variation and a child with pronounced fluctuations to share the same scale and persistence of deviations. Whether that restriction matters depends on the quantity being estimated. An investigator may want the mean difference associated with a covariate, the trajectory of an observed child, or the covariance of scores two visits apart in the population. Those quantities use different information in the same data.
+
+Random-effects models provide the standard starting point for repeated measurements.\cite{laird1982} Diggle separated between-subject variation, serial variation and measurement error in a common covariance model.\cite{diggle1988} Mixed-effects location--scale models allow the residual variance itself to vary between people.\cite{hedeker2008} Nestler and Blozis extended this approach to person-specific residual variance and autoregression, including a latent-variable formulation for measurement error.\cite{nestler2024} Bayesian covariance regression offers a different route when covariates explain changes in the covariance matrix.\cite{papageorgiou2022} Quintana and colleagues used a Bayesian nonparametric model to borrow information among subjects with similar serial covariance.\cite{quintana2016} These methods establish subject-specific variance and persistence as substantive modeling choices.
+
+We examine a narrower question relevant to short medical follow-up. What do we gain by allowing children to differ in the scale of their usual level, in the scale and persistence of their serial deviations, or in both? We compare continuous borrowing through normal--gamma scale mixtures with discrete borrowing through covariance clusters. We use the average covariance at observed visits as a common target, distinguish it from a child's latent trajectory, and examine what the five-visit data can support. A separate random-slope experiment evaluates how the amount of underlying heterogeneity affects estimation.
+
+\section{Models and inferential targets}\label{sec:methods}
+\subsection{Persistent level, serial departures and observation noise}
+Let \(Y_i\) contain the \(m_i\) observations from child \(i\), let \(X_i\) be the fixed-effect design matrix, and let \(\mathbf{1}\) be a vector of ones of length \(m_i\). Children are conditionally independent. Consider the model
+\begin{equation}
+ Y_i=X_i\beta+\mathbf{1}b_i+w_i+\epsilon_i,\qquad
+ V_i=a_iJ_i+v_iH_i(\rho_i)+d_i I_i ,                         \label{eq:cov}
+\end{equation}
+where \(J_i=\mathbf{1}\mathbf{1}^{\mathsf T}\). Conditional on the covariance parameters, the three random terms are independent, centered Gaussian variables with variances \(a_i\), \(v_iH_i(\rho_i)\) and \(d_i I_i\), respectively. Thus \(V_i\) integrates over the random intercept \(b_i\), the serial process \(w_i\) and observation noise, conditional on the scales and correlation. Here \(a_i,v_i,d_i\) denote variances. On an equally spaced discrete grid the \((j,k)\) entry of \(H_i(\rho_i)\) is \(\rho_i^{|u_{ij}-u_{ik}|}\), where \(u_{ij}\) is the integer visit index and \(|\rho_i|<1\). A unit lag represents one scheduled visit interval. In the childhood illustration this scheduled interval spans two years. The original time argument used in fitting must be known to translate a numerical correlation into annual persistence.
+
+For a positive lag \(h\), the covariance of two observations is \(a_i+v_i\rho_i^h\). Subtract the population means at the two visits and take their difference. Half the variance of that difference is
+\begin{equation}
+ \tfrac12\operatorname{Var}\{(Y_{i,j+h}-x_{i,j+h}^{\mathsf T}\beta)
+       -(Y_{ij}-x_{ij}^{\mathsf T}\beta)\}
+   =v_i(1-\rho_i^h)+d_i,                                      \label{eq:diff}
+\end{equation}
+conditional on the covariance parameters. The random intercept drops out. When \(\rho_i=0\), the serial and noise variances enter through their sum. When \(\rho_i\) approaches one, the serial contribution approaches \(v_iJ_i\) and becomes difficult to distinguish from the intercept contribution. Five visits provide four adjacent differences, which share measurements, and just one pair at the longest lag. Borrowing information across children is therefore central to the interpretation of a fitted individual covariance.
+
+\subsection{Where heterogeneity enters}
+Table~\ref{tab:models} specifies the four fitted covariance structures. M0, the comparator, shares a random-intercept variance and an independent noise variance. It assigns each subject to one of 20 mixture components, each with a serial standard deviation and correlation. Conditional on class \(c_i=k\), the serial covariance is \(v_kH_i(\rho_k)\). This finite approximation to covariance clustering uses concentration parameter 1 and bounded base distributions for scale and correlation.\cite{quintana2016} Subjects in the same class share a serial covariance. The other three models allow a continuous range of subject scales.
+
+Write a heterogeneous component variance as \(s_i^2=\tau^2 L_i\), where \(\tau>0\) sets a common scale and \(L_i>0\) is a local variance multiplier. The mean-one specification in the proposed hierarchy is
+\begin{equation}
+  L_i\mid\alpha \ \stackrel{\mathrm{ind}}{\sim}\ {\rm Gamma}(\alpha,\alpha),
+  \qquad \tau\sim C^+(0,1),                                   \label{eq:gamma}
+\end{equation}
+in shape--rate notation. Conditional on \(\tau,\alpha\), the mean component variance is \(\tau^2\), and its coefficient of variation across subjects is \(1/\sqrt{\alpha}\). The mixture is continuous, so every subject can deviate from the global scale without assignment to a class.\cite{griffin2010,polson2012} Equation~\eqref{eq:gamma} makes the meaning of heterogeneity explicit. Supporting Information Section~S1 gives the corresponding general-rate parameterization and explains which features of the fitted hyperpriors can be verified from the saved summaries.
+
+M1 applies the local multiplier to the random-intercept variance and keeps the serial covariance and noise variance common. It adapts the shrinkage of a child's usual level. For example, conditional on \(w_i,\beta\) and the variances, let \(\bar r_i\) be the mean of \(Y_i-X_i\beta-w_i\). The conditional posterior mean of \(b_i\) is
+\begin{equation}
+  (1-\kappa_i)\bar r_i,\qquad
+  \kappa_i=\frac{d}{d+m_i\tau_r^2 L_{ri}} .                    \label{eq:shrink}
+\end{equation}
+The same adjusted departure is pulled closer to zero when the local intercept variance is small. There is still only one realized intercept per child. More visits can sharpen estimation of \(b_i\), while inference on its underlying variance continues to depend on the population mixing distribution.
+
+M2 retains a common intercept variance and applies the local multiplier to the latent serial variance. The correlation also varies by subject. Independent noise retains its own variance. M3 allows both a local intercept scale and a local scale for a \emph{direct} autoregressive residual, with a subject-specific correlation. In M3 the serial residual carries all the within-child residual variation. Its marginal covariance has the form in Equation~\eqref{eq:cov} with \(d_i=0\). Thus the fitted M3 also changes the representation of measurement noise. A difference between M2 and M3 cannot be attributed solely to heterogeneity in the intercept.
+
+\subsection{Targets and computation}
+We compare fixed effects \(\beta\) and the average within-subject covariance on a common visit grid,
+\begin{equation}
+   \bar V=n^{-1}\sum_{i=1}^n V_i,\qquad \nu=\operatorname{vech}(\bar V).
+                                                               \label{eq:target}
+\end{equation}
+Here \(\operatorname{vech}\) stacks the lower triangle, including the diagonal. Each posterior draw supplies a covariance matrix for each subject and hence one draw of \(\nu\). Throughout, the population-average covariance refers to this average over the subjects in the dataset. Good recovery of \(\nu\) can coexist with large errors for individual \(V_i\)'s.
+
+A simple special case shows what this target can miss. With common \(\rho\) and \(d\), changing the shape of a mean-one gamma mixture changes neither the expected intercept variance nor the expected serial variance. The expected covariance is therefore the same for different amounts of heterogeneity. The distributions of within-child changes can nevertheless differ. Mixing only the intercept variance leaves a mean-adjusted change Gaussian because the intercept cancels. Mixing the serial variance makes the variance of the change itself vary between children, producing heavier tails. Supporting Information Section~S1 gives the resulting excess kurtosis and shows how independent noise attenuates it. Heterogeneous noise can also produce heavy tails, so the pattern alone cannot identify the source.
+
+We also evaluate the fitted signal \(\theta_i\). The generating signal is \(X_i\beta+\mathbf{1}b_i+w_i\). M0--M2 include the fitted \(w_i\) in their reconstruction. M3 stores \(X_i\beta+\mathbf{1}b_i\) and absorbs serial departures in its residual. Its signal-error summaries therefore compare a different fitted quantity with the generating signal. Fixed effects and \(\nu\) permit a more direct comparison across all four models.
+
+The fits combine Gaussian conditional updates with Gibbs and bounded proposal updates for scale and correlation parameters. M0 updates class allocations from relative log probabilities. Reported credible intervals use the empirical 2.5th and 97.5th percentiles of retained draws. Supporting Information gives the conditional Gaussian calculations, sampling schedules and chain diagnostics.
+
+\section{Simulation studies}\label{sec:simulation}
+\subsection{Covariance recovery under four data-generating scenarios}
+The primary experiment evaluates estimation and interval coverage for the targets just defined.\cite{morris2019} Each dataset contains 100 independent subjects measured at ten equally spaced visits. The fixed mean is \(20+2x_{1i}+x_{2i}\), with \(x_{1i}\sim N(10,2)\) (variance 2) and \(x_{2i}\sim{\rm Bernoulli}(0.5)\). All scenarios include a random intercept, a stationary serial process and independent observation noise. The noise standard deviation varies by subject over \(\{0.5,1,\ldots,5\}\) in every scenario. In particular, the reference scenario is homogeneous only in its intercept and serial components. None of the four fitted models exactly reproduces the full noise specification throughout this experiment.
+
+In D0 the intercept and serial standard deviations are both 2.5 and \(\rho=0\). In D1 the intercept standard deviation varies over \(\{1,1.5,\ldots,5\}\), the serial standard deviation is 2.5 and \(\rho=0.25\). In D2 the intercept standard deviation is 2.5, the serial standard deviation varies over the same grid and the correlation varies over \(\{0,0.25,0.5,0.75,0.95\}\). D3 allows the intercept standard deviation, serial standard deviation and correlation to vary over their respective grids. The discrete distributions challenge model fitting under variance distributions different from the continuous prior.
+
+Each of the 16 model--scenario cells used ten independently generated datasets. Each fit used one chain of 10,000 iterations with 2,000 discarded. The comparisons across models are unpaired. Within a dataset we averaged absolute errors of posterior means over target coordinates and calculated the fraction of coordinatewise intervals covering their true values. We then averaged those summaries across datasets. For \(\nu\), each dataset contributes 55 dependent covariance entries. For \(\beta\), it contributes three coefficients. Ten datasets determine the replication precision in each cell. For scale, the Monte Carlo standard error of scalar coverage at a true coverage of 0.95 with ten independent datasets is about 0.069. Coordinate-averaged coverage requires replicate-level variation for its Monte Carlo error, which cannot be recovered from the cell averages.
+
+\subsection{Results by target}
+Figure~\ref{fig:accuracy} shows how estimation of the average covariance changes across scenarios. Under D0 the finite-mixture model had mean absolute covariance error 31.08 and coverage 0.433. M2 had the smallest absolute error (0.83), with coverage 0.882. At zero serial correlation the true serial and white-noise components coincide on the diagonal. This setting tests recovery of their total contribution, even though it cannot distinguish them as separate components within a subject.
+
+Under D3 the largest difference was between modeling heterogeneity only in intercepts and allowing an autoregressive residual scale to vary. For M1, mean absolute covariance error rose to 32.22 and coverage fell to 0.635. For M3 the corresponding values were 4.08 and 1.000. M2 was intermediate (6.98 and 0.844). M3 also had coverage 1.000 in D1, although its coverage was 0.816 in D0. Complete coverage in ten datasets provides limited evidence about calibration. Interval widths and replicate-level variability would be needed to distinguish improved precision from wider intervals.
+
+Table~\ref{tab:coverage} summarizes results across the four scenarios with equal weights. For \(\beta\), M1 and M3 averaged 0.975 and 0.958 coverage. M1 also had the highest coverage for fitted trajectories, averaging 0.905 compared with 0.705 for M0 and 0.611 for M2, the other models that reconstruct the latent serial process. For \(\nu\), M3 was closest to 0.95 on average (0.937). These entries describe distinct inferential tasks. An arithmetic average over coefficients, trajectories and covariance elements would conceal both the differences in scale and the difference in the M3 fitted signal. Supporting Information Table~S1 gives all cell-specific results, including squared error.
+
+\subsection{Sensitivity to the amount of heterogeneity}
+A second experiment used a random intercept \emph{and} a random time slope. This changes the source of persistent between-subject variation. With 100 subjects and ten visits, the intercept variance was 1, the intercept--slope correlation was \(-0.25\), and both slope and serial variances were \(6.25\) times independent mean-one gamma multipliers. Serial correlation was 0.25 and the independent noise variance was fixed at 1 in the generator and heterogeneous fit. The fixed-effect coefficients were again \((20,2,1)\), with the continuous covariate now \(N(20,1)\). Ten replicates at each of six shape parameters from 0.5 to 5 compared the heterogeneous model with a homogeneous mixed model fitted by \texttt{nlme::lme}.
+
+Across the 60 replicates, heterogeneity reduced mean absolute error for the intercept--slope correlation from 0.259 to 0.171, but increased it for the serial correlation from 0.055 to 0.066. The corresponding slope-variance errors were 1.048 and 1.026 for the homogeneous and heterogeneous fits, and the serial-variance errors were 0.960 and 0.863. The gain was more apparent for the intercept--slope association than for either global variance. \rev{Both the heterogeneous and homogeneous fits exhibited systematic finite-sample bias in \(\rho_e\) (underestimated) and \(\tau_e^2\) (overestimated) across all values of \(\alpha\) (Supporting Information Figure~S1).} Supporting Information Section~S3 gives the fixed-effect results and posterior predictive discrepancies for one simulated dataset. This experiment evaluates a random-slope extension and supplies no additional replications of M3.
+
+\section{Childhood attention scores}\label{sec:clinical}
+\subsection{Children, visits and model}
+\rev{We used data from the Maternal Lifestyle Study (MLS), a multisite prospective cohort study designed to examine how prenatal exposure to cocaine and other substances, including tobacco, alcohol, and marijuana, relates to child development. The cohort was predominantly African American and included many families experiencing socioeconomic disadvantage. Children with and without prenatal cocaine exposure were followed from infancy through adolescence.\cite{lester2002maternal}}
+
+\rev{The outcome was the Attention Problems T-score (ATTT) from the caregiver-reported Child Behavior Checklist (CBCL). The scale captures behaviors such as difficulty sustaining attention, distractibility, and restlessness. Higher T-scores indicate more reported difficulties relative to normative peers. We focused on attention problems because they have been linked to later academic achievement and were assessed repeatedly in the MLS. The five assessments allowed us to examine how children differed in both the level and course of attention problems from early childhood to early adolescence.\cite{robbers2011trajectories}}
+
+\rev{The MLS dataset available for this study included 1,097 children. The longitudinal extract contained 2,885 observations from 577 children. The five visits used in this analysis were scheduled at ages 5, 7, 9, 11, and 13 years. Sixteen children lacked at least one required analysis field. All 561 children with complete analysis data had observations at all five visits. Of these, 24 had identical Attention Problems T-scores at every visit and were excluded from model fitting, leaving 537 children and 2,685 observations. The fitted models therefore characterize differences in trajectories among children with complete analysis data whose observed T-scores varied over time. An exclusion that removes the most stable trajectories is particularly consequential when the object of study is heterogeneity.}
+
+Across all observations, the mean Attention Problems T-score was 57.3 (SD 8.16), and the median was 54. The median of the child-specific standard deviations across visits was 4.4 points. Figure~\ref{fig:attention} shows the concentration of scores at the low end of the scale and the spread of within-child standard deviations. The instrument developer recommends raw syndrome scores for statistical analysis because standard syndrome T-scores combine low raw values at 50.\rev{\cite{aseba_raw_vs_t_scores}} If this scoring rule was used, two visits at 50 can conceal a change in symptoms\rev{, and nearly 1,000 observed scores sit at this lower boundary}. The distribution of within-child standard deviations also contains sampling variation from only five observations per child. A broad histogram alone cannot establish how much heterogeneity belongs to the intercept, the serial process or the observation noise.
+
+\rev{Each fitted mean included an intercept and two time-invariant covariates: the combined total severity score from the 4-month and 2.5-year assessments (\texttt{BSTOTR}, mean 0.62, SD 0.56) and the mother's highest grade completed (\texttt{H3EDGRD}, mean 11.77, SD 1.99). The fitted mean included no population age term; age indexes the repeated measurements, so the fitted mean is constant across visits for a given child.}
+
+\subsection{What the chains establish}
+For each model we ran four chains of 10,000 iterations, discarded 2,000 from each and examined agreement between chains. Table~\ref{tab:mix} gives the classical unsplit \(\widehat R\) values from the fitting analysis. The largest monitored value exceeded 1.10 for every model. M1 had marked disagreement on both the independent noise standard deviation (\(\widehat R=2.312\)) and the serial standard deviation (1.665), as well as on their associated serial correlation (1.624). M2 also showed disagreement for a fixed effect (1.159 for the coefficient of \texttt{BSTOTR}). In M3 the worst disagreement concerned the global residual scale (1.585). The mixture model had an indexed serial scale with \(\widehat R=9.040\). For a mixture, component labels can change between chains, making diagnostics for label-invariant quantities such as the mean covariance especially important.\cite{stephens2000} Such diagnostics were unavailable here.
+
+The pooled regression coefficients for \texttt{BSTOTR} ranged from 2.36 to 2.69 across the four fits. An example illustrates why similar point estimates across models do not establish a scientific association. In M2 the upper endpoint of the pooled interval for \texttt{H3EDGRD} was \(-0.000566\) score points per coded unit, while the corresponding monitored coefficient had \(\widehat R=1.059\). A sign claim that depends on this endpoint is too fragile for clinical interpretation. Supporting Information reports the coefficient estimates alongside the diagnostics so that their precision can be judged in context.
+
+In-sample errors also depended on the model's definition of a fitted value. M2's mean squared outcome discrepancy was 0.004, compared with 31.268 for M3. In M2, the conditional mean of the fitted signal is \(y_i-d_i V_i^{-1}(y_i-X_i\beta)\) (Supporting Information Section~S1). It approaches the observed scores as the independent noise variance shrinks, provided that the latent covariance remains nonsingular. M3 places the serial departure in the residual and reconstructs only the fixed mean and random intercept. These two discrepancies say little about how well either model would predict the next unobserved score.
+
+\section{Discussion}\label{sec:discussion}
+The location of heterogeneity changed which quantities were recovered. When both intercept and serial variation differed between subjects, allowing a direct autoregressive residual scale and correlation to vary gave smaller errors for the average covariance. Allowing only the intercept variance to vary gave better interval coverage for trajectories among the latent-process models. A study interested in uncertainty about the covariance of two visits can therefore reach a different modeling decision from a study interested in reconstructing a child's underlying trajectory. Neither finding establishes that an individual child's variance or persistence has been estimated accurately.
+
+The child data show why this distinction matters. A random intercept adds the same covariance at every lag, whereas serial persistence produces a lag-dependent contribution. With five visits, most information about that distinction must accumulate across children. Allowing separate local scales, a local correlation and a noise term asks each profile to inform several quantities. If distinct raw scores map to the same reported score, a Gaussian model on the reported scale can assign too little variation to children near the lower boundary. Excluding flat profiles also removes direct evidence about this part of the population. A population age effect or systematic differences across sites could likewise alter the residual covariance attributed to children. The model fits presented here cannot discriminate among those explanations.
+
+For an analysis of subsequent visits, a concrete common prediction target is the age-13 score conditional on scores at ages 5 through 11. It would require withholding age 13 before fitting and applying the same conditional outcome distribution to all models. Prediction for a previously unseen child would instead integrate over a new child's local scales and effects. In either case, the analysis should retain children with constant profiles where possible, evaluate sensitivity to the lower score boundary and age specification, and assess convergence on the actual predicted quantities. Rank-normalized split \(\widehat R\), bulk and tail effective sample sizes, and Monte Carlo errors would be more informative than iteration counts alone.\cite{vehtari2021}
+
+The simulations also have limits. Each long-run cell contains ten datasets fitted with one chain, the competing models used different datasets, and the ten-visit design provides more information per subject than the clinical series. Future comparisons on common five-visit datasets should report interval widths and replicate-level Monte Carlo errors as well as coverage. A homogeneous model and a mixed-effects location--scale model with random autoregression would distinguish gains from local-scale mixing from gains due simply to allowing heterogeneous covariance. For the present data, the strongest empirical conclusion concerns recovery of the population-average covariance in the simulations. The observed childhood trajectories motivate the modeling question, while the chain disagreement limits the clinical answers that can be drawn from these fits.
+
+\section*{Data and code availability}
+The accompanying Data Files contain the aggregate simulation and diagnostic results, a four-scenario generator and an illustrative implementation of the covariance models. The implementation includes a posterior sampler for the three continuous-mixture models under explicitly normalized priors. It is independent of the original software used to produce the reported results. The original fitting programs, replicate-level outputs, posterior draws and individual childhood records are absent from the available materials. \rev{Details of the Maternal Lifestyle Study cohort are described by Lester et al.\cite{lester2002maternal}}
+
+\section*{Supporting information}
+The supporting document gives the conditional calculations for the scale mixtures, simulation settings and cell-specific errors, the random-slope sensitivity results, and the clinical coefficient and convergence summaries. Pooled clinical intervals are presented for diagnostic interpretation.
+
+\bibliography{references}
+
+% ============================================================================
+% MAIN EXHIBITS
+% ============================================================================
+\clearpage
+\begin{table}[!ht]
+\centering
+\caption{Placement of between-subject heterogeneity in the four fitted covariance models.}\label{tab:models}
+\small
+\begin{tabularx}{\linewidth}{@{}lXXl@{}}
+\toprule
+Model & Random intercept & Serial variation & Independent noise\\
+\midrule
+M0 & Common variance & Scale and correlation shared within each of up to 20 covariance classes & Common variance\\[4pt]
+M1 & Local scale for each subject & Common scale and correlation of a latent process & Common variance\\[4pt]
+M2 & Common variance & Subject-specific scale and correlation of a latent process & Common variance\\[4pt]
+M3 & Local scale for each subject & Subject-specific scale and correlation of the direct residual & None separately fitted\\
+\bottomrule
+\end{tabularx}
+\par\smallskip\raggedright\small\noindent In M0--M2 the stored fitted signal includes the serial process. In M3 it includes the fixed mean and random intercept. All four models yield a marginal within-subject covariance matrix.
+\end{table}
+
+\clearpage
+\begin{table}[!ht]
+\centering
+\caption{Coverage of nominal 95\% intervals by target, averaged equally over the four simulation scenarios.}\label{tab:coverage}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Model & Fixed effects \(\beta\) & Fitted signal \(\theta\) & Average covariance \(\nu\)\\
+\midrule
+M0 & 0.850 & 0.705 & 0.516\\
+M1 & 0.975 & 0.905 & 0.790\\
+M2 & 0.875 & 0.611 & 0.860\\
+M3 & 0.958 & 0.701 & 0.937\\
+\bottomrule
+\end{tabular}
+\par\smallskip\raggedright\small\noindent Each model was fitted to ten independent datasets per scenario. Coverage first averages the indicators over target coordinates within a dataset. The fitted-signal definition changes in M3 (Table~\ref{tab:models}). The averages for \(\nu\) describe coverage of entries of a population-average covariance matrix.
+\end{table}
+
+\clearpage
+\begin{table}[!ht]
+\centering
+\caption{Between-chain disagreement in the five-visit analysis of 537 children.}\label{tab:mix}
+\begin{tabularx}{\linewidth}{@{}lXccc@{}}
+\toprule
+Model & Parameter with largest \(\widehat R\) & Maximum \(\widehat R\) & Largest \(\widehat R\) for \(\beta\) & No. \(>1.10\) / monitored\\
+\midrule
+M0 & Indexed serial scale \(\sigma_{s}[1]\) & 9.040 & 1.000 & 5 / 11\\
+M1 & Noise standard deviation \(\sigma\) & 2.312 & 1.010 & 3 / 8\\
+M2 & Global serial scale \(\tau_s\) & 1.251 & 1.159 & 3 / 10\\
+M3 & Global residual scale \(\tau_e\) & 1.585 & 1.013 & 2 / 10\\
+\bottomrule
+\end{tabularx}
+\par\smallskip\raggedright\small\noindent Values use the classical unsplit statistic on four chains per model, with 8,000 retained iterations per chain. The numerical audit used a subset of the indexed parameters. The largest value shown for \(\beta\) is over the three fitted mean coefficients.
+\end{table}
+
+\clearpage
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{Dey_Figure1.pdf}
+\caption{Attention scores and their variation within children. Panel A shows the 2,685 observed scores for 537 children. Panel B shows one sample standard deviation per child across ages 5, 7, 9, 11 and 13. The vertical lines mark the mean score (57.3) and the median within-child standard deviation (4.4), respectively. Children with constant profiles were excluded from these distributions.}\label{fig:attention}
+\end{figure}
+
+\clearpage
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{Dey_Figure2.pdf}
+\caption{Recovery of the population-average covariance across four simulation scenarios. The left panel gives empirical coverage of 95\% equal-tail intervals and the right gives mean absolute error in squared response units. Symbols identify the fitted model. Each point averages over the 55 lower-triangular entries of the ten-visit covariance matrix and ten independently generated datasets in one model--scenario cell. The line at 0.95 is the nominal coverage. In D3 both intercept and serial scales and the serial correlation vary. All scenarios have heterogeneous independent noise.}\label{fig:accuracy}
+\end{figure}
+
+\end{document}

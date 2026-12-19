@@ -1,0 +1,16 @@
+.Rhistory
+.RData
+.Rproj.user/
+.DS_Store
+data/derived/*
+!data/derived/.gitkeep
+data/raw/*.csv
+results/**/*.rds
+results/**/*.csv
+results/**/*.pdf
+results/**/*.png
+results/**/*.txt
+hpc/hellbender/logs/
+src/*.o
+src/*.so
+src/*.dll

@@ -1,0 +1,9 @@
+Hellbender long-run bundle version: 2026-08-24.1
+
+This revision was aligned with the user's successful QNet Hellbender jobs:
+- Slurm account: user supplied in `hpc/hellbender/config.env`
+- compute jobs anchored with SLURM_SUBMIT_DIR
+- one 160-cell M0-M3 by D0-D3 by 10-replicate long-chain array
+- one 16-cell four-chain real-data array
+- automatic independent long-run assembly and verification
+- CPU general partition retained because the recovered R samplers do not use GPUs

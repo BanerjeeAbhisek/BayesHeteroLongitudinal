@@ -1,0 +1,7 @@
+Hellbender bundle version: 2026-08-19.2
+
+This revision was aligned with the user's successful QNet Hellbender jobs:
+- Slurm account: user supplied in `hpc/hellbender/config.env`
+- compute jobs anchored with SLURM_SUBMIT_DIR
+- large accuracy array split into two 800-cell submissions
+- CPU general partition retained because the recovered R samplers do not use GPUs

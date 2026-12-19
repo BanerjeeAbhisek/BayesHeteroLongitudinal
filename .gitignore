@@ -1,0 +1,32 @@
+.DS_Store
+.Rhistory
+.RData
+.Rproj.user/
+__pycache__/
+*.pyc
+*.rds
+*.rda
+*.RData
+*.tar.gz
+*.zip
+*.out
+*.err
+*.log
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+
+# Controlled or participant-level data
+**/data/raw/
+**/analysis_data.rds
+**/anish.ced.cohort.0.csv
+04_Controlled_Data/
+06_Original_Abandoned_Materials/
+
+# Cluster runtime artifacts
+**/hpc/hellbender/logs/
+**/cmdstan_path.txt
+
